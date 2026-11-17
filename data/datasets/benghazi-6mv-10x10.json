@@ -1,0 +1,34 @@
+{
+  "id": "benghazi-6mv-10x10",
+  "name": "قياسات بنغازي 6 MV",
+  "type": "pdd",
+  "radiation_type": "photon",
+  "energy_mv": 6,
+  "field_size_cm": "10x10",
+  "ssd_cm": 100,
+  "device": "Elekta Infinity",
+  "institution": "المركز الوطني للأورام ببنغازي",
+  "status": "documented",
+  "reference_id": "ref-1",
+  "notes": "ثلاث نقاط فقط من الدراسة: السطح وعمق 2 سم (الذروة) وعمق 10 سم. المنحنى الكامل (0–16 سم) منشور كرسم فقط ولم نحصل على جدوله، والاستيفاء الخطي بين النقاط تقريب يجب التنبيه إليه. يفتح بلال المصدر ويتحقق من الأرقام والصفحة قبل النشر.",
+  "points": [
+    {
+      "depth_cm": 0,
+      "pdd_percent": 47.62,
+      "acquisition": "text_or_table",
+      "status": "documented"
+    },
+    {
+      "depth_cm": 2,
+      "pdd_percent": 99.12,
+      "acquisition": "text_or_table",
+      "status": "documented"
+    },
+    {
+      "depth_cm": 10,
+      "pdd_percent": 68.26,
+      "acquisition": "text_or_table",
+      "status": "documented"
+    }
+  ]
+}
