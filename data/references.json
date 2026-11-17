@@ -1,0 +1,115 @@
+{
+  "version": 1,
+  "references": [
+    {
+      "id": "ref-1",
+      "citation": "Alssnusi AM, Abdulla YA, Hussein NA, El-Tashani FHA. Measurement of percentage depth dose using fabricated water phantom tank for 6 MV photon beam. Atom Indonesia. 2025;51(3):243-247.",
+      "doi": "10.55981/aij.2025.1524",
+      "url": null,
+      "verification": {
+        "status": "read_fully",
+        "note": "قُرئت كاملة. يفتح بلال المصدر ويتحقق من الرقم والصفحة قبل النشر."
+      }
+    },
+    {
+      "id": "ref-2",
+      "citation": "ICRP. Basic anatomical and physiological data for use in radiological protection: reference values. ICRP Publication 89. Ann ICRP. 2002.",
+      "doi": null,
+      "url": null,
+      "verification": {
+        "status": "excerpt_only",
+        "note": "اطُّلع على أوصاف ومقتطفات فقط؛ يلزم الأصل لتأكيد القيم."
+      }
+    },
+    {
+      "id": "ref-3",
+      "citation": "AAPM. Pediatric Routine Chest CT Protocol. 2017.",
+      "doi": null,
+      "url": "https://www.aapm.org/pubs/ctprotocols/documents/pediatricroutinechestct.pdf",
+      "verification": {
+        "status": "excerpt_only",
+        "note": "من مقتطف؛ يُراجَع الأصل."
+      }
+    },
+    {
+      "id": "ref-4",
+      "citation": "Tonkopi E, Iwaskow M, Lønningen CK, Johansen AM, Suganthan S, Kotlyarova Y, Badawy M, et al. A multi-institutional CT practices survey of pediatric head, chest, and abdomen-pelvis examinations. Acta Radiol Open. 2025;14(5):1-9.",
+      "doi": "10.1177/20584601251340974",
+      "url": null,
+      "verification": {
+        "status": "needs_check",
+        "note": "PMC12075985. قائمة المؤلفين مقطوعة وتُستكمل، وأرقام السمك لم تُعاد مراجعتها على جدول الورقة."
+      }
+    },
+    {
+      "id": "ref-5a",
+      "citation": "Abounaja SS. Anthropometric standards for Libyan children aged 6 to 17 years [PhD thesis]. Glasgow: University of Glasgow; 1986.",
+      "doi": null,
+      "url": "https://theses.gla.ac.uk/76424",
+      "verification": {
+        "status": "needs_check",
+        "note": "تحقق من صفحة المستودع."
+      }
+    },
+    {
+      "id": "ref-5b",
+      "citation": "Bordom JH, Billot L, Gueguen R, Deschamps JP. New growth charts for Libyan preschool children. East Mediterr Health J. 2008;14(6):1400-12.",
+      "doi": null,
+      "url": null,
+      "verification": {
+        "status": "needs_check",
+        "note": "تحقق من صفحة EMRO. الحرف الأوسط لاسم المؤلف الأخير يظهر JR في فهرس وJP في الموقع الرسمي؛ يُعتمد الموقع الرسمي ويُراجَع."
+      }
+    },
+    {
+      "id": "ref-5c",
+      "citation": "Al-Sharbati et al. SQU J Sci Res Med Sci. 2001;1:45-49.",
+      "doi": null,
+      "url": null,
+      "verification": {
+        "status": "unconfirmed",
+        "note": "دراسة بنغازي غير محددة بعد. هذه مرشحة فقط (تلاميذ بنغازي 6–12 سنة)، ولا تُعتمد قبل تأكيد بلال أنها المقصودة."
+      }
+    },
+    {
+      "id": "ref-6a",
+      "citation": "Nucl Sci Appl. 2015;24:29.",
+      "doi": null,
+      "url": null,
+      "verification": {
+        "status": "not_found",
+        "note": "لم نجد المصدر؛ غير موثّق ولا يدخل أي مجموعة بيانات."
+      }
+    },
+    {
+      "id": "ref-6b",
+      "citation": "Ibrahim U, Idris MM, Abdullahi MA, Joseph DZ. Comparison of calculated percentage depth doses at extended source-to-surface distance for 6 MV and 15 MV photon beam of a linear accelerator. J Radiogr Radiat Sci. 2018;32(1):98-103.",
+      "doi": null,
+      "url": null,
+      "verification": {
+        "status": "needs_check",
+        "note": "تحقق من نص الورقة (D10 = 67.9% لـ6 MV، Dmax = 1.62 سم، حقل 10×10، SSD 100 سم). لا تُستعمل قيمة سطحها 65.3%."
+      }
+    },
+    {
+      "id": "ref-7",
+      "citation": "BJR Supplement 25.",
+      "doi": null,
+      "url": null,
+      "verification": {
+        "status": "secondary_only",
+        "note": "مرجع ثانوي، مقتبس عبر المرجع 1، ولم يُطَّلع على أصله."
+      }
+    },
+    {
+      "id": "ref-8",
+      "citation": "IAEA. Absorbed dose determination in external beam radiotherapy: an international code of practice for dosimetry based on standards of absorbed dose to water. Technical Reports Series No. 398 (Rev. 1). Vienna: IAEA; 2024. STI/DOC/010/398 (Rev. 1).",
+      "doi": "10.61092/iaea.ve7q-y94k",
+      "url": null,
+      "verification": {
+        "status": "needs_check",
+        "note": "تحقق من صفحة الناشر؛ الطبعة الأصلية 2000."
+      }
+    }
+  ]
+}
