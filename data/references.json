@@ -1,5 +1,5 @@
 {
-  "version": 1,
+  "version": 2,
   "references": [
     {
       "id": "ref-1",
@@ -23,12 +23,12 @@
     },
     {
       "id": "ref-3",
-      "citation": "AAPM. Pediatric Routine Chest CT Protocol. 2017.",
+      "citation": "AAPM. Pediatric Routine Chest CT Protocol. Version 07/21/2017.",
       "doi": null,
       "url": "https://www.aapm.org/pubs/ctprotocols/documents/pediatricroutinechestct.pdf",
       "verification": {
-        "status": "excerpt_only",
-        "note": "من مقتطف؛ يُراجَع الأصل."
+        "status": "read_fully",
+        "note": "قُرئ الجدول 1 من الأصل، وتطابقت أرقام AP والأوزان مع data/anthropometry.json. فئة «أكثر من 15 سنة» تشمل المراهقين فلا تُستعمل للبالغ. أرقام AP مصدرها الأولي ref-9."
       }
     },
     {
@@ -109,6 +109,16 @@
       "verification": {
         "status": "needs_check",
         "note": "تحقق من صفحة الناشر؛ الطبعة الأصلية 2000."
+      }
+    },
+    {
+      "id": "ref-9",
+      "citation": "Kleinman PL, et al. AJR Am J Roentgenol. 2010;194(6):1611-1619.",
+      "doi": null,
+      "url": null,
+      "verification": {
+        "status": "needs_check",
+        "note": "المصدر الأولي لأرقام AP في جدول AAPM (ref-3)، والتفاصيل مأخوذة من قائمة مراجع وثيقة AAPM. لم يُفتح المقال نفسه بعد: يلزم استكمال العنوان وقائمة المؤلفين وDOI من المصدر، والتأكد من أن أرقام AP فيه تطابق ما نقلته AAPM."
       }
     }
   ]
