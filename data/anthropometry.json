@@ -1,0 +1,59 @@
+{
+  "version": 2,
+  "measurement": "chest_ap_thickness_skin_to_skin_cm",
+  "measurement_note": "السمك الأمامي-الخلفي (AP) من جلد إلى جلد عند مستوى الزائدة الخنجرية، بحسب جدول AAPM. هو ليس عمق نقطة الهدف داخل الجسم. أصل أرقام AP (حسب AAPM): Kleinman وآخرون، AJR 2010 (مرضى مستشفى أطفال، مصدر غربي، وليس ليبياً).",
+  "weight_note": "الوزن للعرض المرجعي فقط، ولا يدخل في حساب الجرعة. الأوزان من جدول AAPM، وهي بحسب الوثيقة من منحنيات نمو CDC (النسب المئوية 5–95)، وهي بيانات أمريكية وليست ليبية.",
+  "categories": [
+    {
+      "id": "under-1",
+      "label": "أقل من سنة",
+      "ap_min_cm": 7,
+      "ap_max_cm": 10,
+      "weight_min_kg": 2.5,
+      "weight_max_kg": 12.2,
+      "reference_id": "ref-3",
+      "status": "documented"
+    },
+    {
+      "id": "1-5",
+      "label": "1–5 سنوات",
+      "ap_min_cm": 11,
+      "ap_max_cm": 13,
+      "weight_min_kg": 8.1,
+      "weight_max_kg": 23.8,
+      "reference_id": "ref-3",
+      "status": "documented"
+    },
+    {
+      "id": "5-10",
+      "label": "5–10 سنوات",
+      "ap_min_cm": 14,
+      "ap_max_cm": 16,
+      "weight_min_kg": 14.7,
+      "weight_max_kg": 45.6,
+      "reference_id": "ref-3",
+      "status": "documented"
+    },
+    {
+      "id": "10-15",
+      "label": "10–15 سنة",
+      "ap_min_cm": 17,
+      "ap_max_cm": 20,
+      "weight_min_kg": 24.9,
+      "weight_max_kg": 78.3,
+      "reference_id": "ref-3",
+      "status": "documented"
+    },
+    {
+      "id": "adult",
+      "label": "بالغ",
+      "ap_min_cm": null,
+      "ap_max_cm": null,
+      "weight_min_kg": null,
+      "weight_max_kg": null,
+      "reference_id": null,
+      "status": "unavailable",
+      "note": "لا يوجد مصدر موثّق لمدى سمك صدر ووزن البالغ حتى الآن. فئة AAPM «أكثر من 15 سنة» (AP 21–23 سم، وزن 40.5–95.7 كغ) تشمل المراهقين فلا تُستعمل للبالغ."
+    }
+  ]
+}
