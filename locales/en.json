@@ -1,0 +1,181 @@
+{
+  "app": {
+    "name": "Radiation Dose Simulation",
+    "name_en": "Radiation Dose Simulation & Analysis System",
+    "tagline": "Dose ratio by depth, with age-based body dimension references",
+    "disclaimer": "A research tool. Not for therapeutic decisions before scientific verification."
+  },
+  "nav": {
+    "label": "Main navigation",
+    "home": "Home",
+    "data": "Data",
+    "simulation": "Simulation",
+    "comparison": "Compare",
+    "more": "More",
+    "references": "References",
+    "report": "Report",
+    "skip_to_content": "Skip to content"
+  },
+  "pages": {
+    "home": "Home",
+    "simulation": "Dose simulation",
+    "data": "Datasets",
+    "comparison": "Dataset comparison",
+    "references": "Scientific references",
+    "report": "Report"
+  },
+  "home": {
+    "title": "Dose ratio by depth",
+    "lead": "A research tool that calculates percentage depth dose (PDD) and shows it alongside reference pediatric body dimensions by age.",
+    "new_simulation_title": "New simulation",
+    "new_simulation_text": "Choose an age group, a depth and a dataset to get the ratio and the curve.",
+    "new_simulation_cta": "Create simulation",
+    "chart_title": "PDD curve of the latest dataset",
+    "datasets_title": "Datasets",
+    "documentation_title": "Documentation status",
+    "documentation_text": "{documented} of {total} datasets are documented.",
+    "comparison_title": "Curve comparison",
+    "comparison_text": "Compare datasets in a single chart.",
+    "report_title": "Reports",
+    "report_text": "Preview the report, then print it or save it as PDF.",
+    "references_title": "Scientific references",
+    "references_text": "The reference behind every number and its verification status."
+  },
+  "inputs": {
+    "title": "Inputs",
+    "age_group": "Age group",
+    "depth": "Target depth",
+    "depth_unit": "cm",
+    "depth_hint": "Depth in centimeters, within the range of the selected dataset.",
+    "depth_range_hint": "Available range: {min}–{max} cm",
+    "dataset": "Beam dataset",
+    "dataset_placeholder": "Choose a dataset"
+  },
+  "ages": {
+    "under-1": "Under 1 year",
+    "1-5": "1–5 years",
+    "5-10": "5–10 years",
+    "10-15": "10–15 years",
+    "adult": "Adult"
+  },
+  "status": {
+    "documented": "Documented",
+    "read_from_graph": "Read from graph",
+    "computed": "Computed",
+    "experimental": "Experimental",
+    "unavailable": "Not available"
+  },
+  "beam": {
+    "title": "Beam data",
+    "readonly_note": "Read-only, based on the selected dataset.",
+    "radiation_type": "Radiation type",
+    "energy": "Energy",
+    "field_size": "Field size",
+    "ssd": "Source distance",
+    "device": "Device",
+    "institution": "Institution",
+    "photon": "Photons",
+    "unknown": "Not specified"
+  },
+  "result": {
+    "title": "Result",
+    "label": "PDD at {depth} cm depth",
+    "unit": "%",
+    "method": "Method: linear interpolation between table points",
+    "reference": "Reference: {reference}",
+    "none": "No result yet"
+  },
+  "source": {
+    "title": "Source and status",
+    "dataset": "Dataset",
+    "reference": "Reference",
+    "data_status": "Data status",
+    "thickness": "Reference AP thickness",
+    "weight": "Reference weight",
+    "thickness_reference": "Thickness and weight reference",
+    "unit_cm": "cm",
+    "unit_kg": "kg"
+  },
+  "chart": {
+    "title": "Dose ratio versus depth",
+    "x_axis": "Depth (cm)",
+    "y_axis": "PDD (%)",
+    "legend_curve": "PDD curve",
+    "legend_points": "Measured points",
+    "legend_marker": "Selected depth",
+    "legend_range": "Reference chest thickness range for the group",
+    "tooltip_depth": "Depth: {value} cm",
+    "tooltip_pdd": "PDD: {value}%"
+  },
+  "warnings": {
+    "out_of_range_title": "Depth outside the table range",
+    "out_of_range": "A depth of {depth} cm is outside this dataset's range ({min}–{max} cm), and no number is calculated outside the range. Enter a depth within the range.",
+    "exceeds_thickness_title": "Depth exceeds reference chest thickness",
+    "exceeds_thickness": "The entered depth is greater than the upper reference thickness for this group ({max} cm). Check the entered depth.",
+    "few_points_title": "Few data points",
+    "few_points": "This dataset has only {count} points. The line between points is an approximate linear interpolation, and the actual curve may differ between them.",
+    "adult_no_range_title": "No adult thickness range",
+    "adult_no_range": "No documented source is available for adult chest thickness and weight, so no shaded range is shown.",
+    "ap_note_title": "What AP measures",
+    "ap_note": "AP is the skin-to-skin body thickness at the level of the xiphoid process, not the depth of the target.",
+    "western_data_title": "Western data",
+    "western_data": "The reference thickness and weight come from Western data, not Libyan data.",
+    "read_from_graph_title": "Read from graph",
+    "read_from_graph": "Some values in this dataset were read from a graph and carry reading error. Verify them before relying on them.",
+    "experimental_title": "Experimental data",
+    "experimental": "Experimental data — Not for medical use"
+  },
+  "errors": {
+    "depth_required": "Enter the depth in centimeters.",
+    "depth_invalid": "Enter a valid number for the depth.",
+    "depth_negative": "Depth cannot be below zero. Enter zero or more.",
+    "age_required": "Choose an age group.",
+    "dataset_required": "Choose a dataset.",
+    "data_load_failed": "The data files could not be loaded. Check your connection, then reload the page.",
+    "dataset_load_failed": "The selected dataset could not be loaded. Choose another dataset or try again.",
+    "csv_failed": "The CSV file could not be imported. Make sure it has the columns depth_cm and pdd_percent, then try again.",
+    "csv_not_numeric": "The file contains non-numeric values. Correct them, then import again.",
+    "csv_min_points": "The file needs at least two points.",
+    "offline": "You are offline. The tool works with the data saved from your last visit."
+  },
+  "states": {
+    "loading": "Loading",
+    "no_data_title": "No data yet",
+    "no_data_text": "No datasets were loaded. Add a dataset file to the project, then reload the page.",
+    "initial_title": "Start with the inputs",
+    "initial_text": "Choose an age group and a dataset, and enter a depth to see the result and the curve.",
+    "chart_empty_title": "No curve to show",
+    "chart_empty_text": "Choose a dataset on the simulation page and its curve will appear here."
+  },
+  "comparison": {
+    "title": "Dataset comparison",
+    "lead": "Choose two or more datasets to show their curves together.",
+    "empty": "Comparison needs at least two datasets."
+  },
+  "references": {
+    "title": "Scientific references",
+    "lead": "Every number in the tool has a reference and a verification status.",
+    "verification": {
+      "read_fully": "Read in full",
+      "excerpt_only": "Excerpt only",
+      "needs_check": "Needs checking",
+      "unconfirmed": "Unconfirmed",
+      "not_found": "Not found",
+      "secondary_only": "Secondary reference"
+    }
+  },
+  "report": {
+    "title": "Report",
+    "lead": "Preview the report for printing. Save it as PDF from the browser's print dialog.",
+    "print": "Print report",
+    "generated_on": "Generated on",
+    "app_version": "App version",
+    "interpolation_method": "Interpolation method"
+  },
+  "common": {
+    "close": "Close",
+    "retry": "Try again",
+    "details": "Details",
+    "back": "Back"
+  }
+}
