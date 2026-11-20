@@ -49,14 +49,113 @@
         <h1 class="page-header__title" id="home-title" data-i18n="home.title"></h1>
         <p class="page-header__lead" data-i18n="home.lead"></p>
       </header>
-      <!-- Home grid: next step -->
+      <!-- Home grid: later step -->
     </section>
 
     <section id="page-simulation" class="page" data-page="simulation" aria-labelledby="simulation-title" hidden>
       <header class="page-header">
         <h1 class="page-header__title" id="simulation-title" data-i18n="pages.simulation"></h1>
       </header>
-      <!-- Simulation grid: next step -->
+
+      <div class="grid">
+
+        <!-- 1. Inputs -->
+        <section class="card sim-inputs" aria-labelledby="inputs-title">
+          <h2 class="card__title" id="inputs-title" data-i18n="inputs.title"></h2>
+          <div class="stack">
+
+            <fieldset class="field">
+              <legend data-i18n="inputs.age_group"></legend>
+              <div class="age-pills" id="age-pills">
+                <button class="age-pill" type="button" data-age="under-1" aria-pressed="false"><span data-i18n="ages.under-1"></span></button>
+                <button class="age-pill" type="button" data-age="1-5" aria-pressed="false"><span data-i18n="ages.1-5"></span></button>
+                <button class="age-pill" type="button" data-age="5-10" aria-pressed="false"><span data-i18n="ages.5-10"></span></button>
+                <button class="age-pill" type="button" data-age="10-15" aria-pressed="false"><span data-i18n="ages.10-15"></span></button>
+                <button class="age-pill" type="button" data-age="adult" aria-pressed="false"><span data-i18n="ages.adult"></span></button>
+              </div>
+            </fieldset>
+
+            <div class="field" id="depth-field">
+              <label for="depth-input" data-i18n="inputs.depth"></label>
+              <input id="depth-input" type="number" inputmode="decimal" min="0" step="0.1" autocomplete="off"
+                     aria-describedby="depth-hint depth-range-hint depth-error">
+              <p class="field__hint" id="depth-hint" data-i18n="inputs.depth_hint"></p>
+              <p class="field__hint" id="depth-range-hint"></p>
+              <p class="field__error" id="depth-error" role="alert"></p>
+            </div>
+
+            <div class="field" id="dataset-field">
+              <label for="dataset-select" data-i18n="inputs.dataset"></label>
+              <select id="dataset-select">
+                <option value="" data-i18n="inputs.dataset_placeholder"></option>
+              </select>
+              <p class="field__error" id="dataset-error" role="alert"></p>
+            </div>
+
+          </div>
+        </section>
+
+        <!-- 2. Chart -->
+        <section class="card chart-card sim-chart" aria-labelledby="chart-title">
+          <h2 class="card__title" id="chart-title" data-i18n="chart.title"></h2>
+          <div class="chart-box">
+            <canvas id="pdd-canvas" role="img" data-i18n-attr="aria-label:chart.title"></canvas>
+          </div>
+          <div class="empty-state" id="chart-empty">
+            <p class="empty-state__title" data-i18n="states.chart_empty_title"></p>
+            <p data-i18n="states.chart_empty_text"></p>
+          </div>
+          <ul class="chart-legend">
+            <li class="chart-legend__item"><span class="chart-legend__swatch"></span><span data-i18n="chart.legend_curve"></span></li>
+            <li class="chart-legend__item"><span class="chart-legend__swatch"></span><span data-i18n="chart.legend_points"></span></li>
+            <li class="chart-legend__item"><span class="chart-legend__swatch chart-legend__swatch--marker"></span><span data-i18n="chart.legend_marker"></span></li>
+            <li class="chart-legend__item"><span class="chart-legend__swatch chart-legend__swatch--range"></span><span data-i18n="chart.legend_range"></span></li>
+          </ul>
+        </section>
+
+        <!-- 3. Beam data (read only) -->
+        <section class="card sim-beam" aria-labelledby="beam-title">
+          <h2 class="card__title" id="beam-title" data-i18n="beam.title"></h2>
+          <p class="field__hint" data-i18n="beam.readonly_note"></p>
+          <dl class="info-list">
+            <div class="info-row"><dt class="info-row__label" data-i18n="beam.radiation_type"></dt><dd class="info-row__value" id="beam-radiation-type">—</dd></div>
+            <div class="info-row"><dt class="info-row__label" data-i18n="beam.energy"></dt><dd class="info-row__value" id="beam-energy">—</dd></div>
+            <div class="info-row"><dt class="info-row__label" data-i18n="beam.field_size"></dt><dd class="info-row__value" id="beam-field-size">—</dd></div>
+            <div class="info-row"><dt class="info-row__label" data-i18n="beam.ssd"></dt><dd class="info-row__value" id="beam-ssd">—</dd></div>
+            <div class="info-row"><dt class="info-row__label" data-i18n="beam.device"></dt><dd class="info-row__value" id="beam-device">—</dd></div>
+            <div class="info-row"><dt class="info-row__label" data-i18n="beam.institution"></dt><dd class="info-row__value" id="beam-institution">—</dd></div>
+          </dl>
+        </section>
+
+        <!-- 4. Result -->
+        <section class="result-tile sim-result" aria-live="polite">
+          <p class="result-tile__label" data-i18n="result.label"></p>
+          <p class="result-tile__value" id="result-value">—</p>
+          <p class="result-tile__meta" id="result-meta"></p>
+        </section>
+
+        <!-- 5. Notes and warnings -->
+        <section class="card sim-notes">
+          <div class="empty-state" id="initial-state">
+            <p class="empty-state__title" data-i18n="states.initial_title"></p>
+            <p data-i18n="states.initial_text"></p>
+          </div>
+          <ul class="warning-list" id="warning-list"></ul>
+        </section>
+
+        <!-- 6. Source and status -->
+        <section class="card sim-source" aria-labelledby="source-title">
+          <h2 class="card__title" id="source-title" data-i18n="source.title"></h2>
+          <dl class="info-list">
+            <div class="info-row"><dt class="info-row__label" data-i18n="source.dataset"></dt><dd class="info-row__value" id="source-dataset">—</dd></div>
+            <div class="info-row"><dt class="info-row__label" data-i18n="source.reference"></dt><dd class="info-row__value" id="source-reference" dir="auto">—</dd></div>
+            <div class="info-row"><dt class="info-row__label" data-i18n="source.data_status"></dt><dd class="info-row__value" id="source-status">—</dd></div>
+            <div class="info-row"><dt class="info-row__label" data-i18n="source.thickness"></dt><dd class="info-row__value" id="source-thickness">—</dd></div>
+            <div class="info-row"><dt class="info-row__label" data-i18n="source.weight"></dt><dd class="info-row__value" id="source-weight">—</dd></div>
+          </dl>
+        </section>
+
+      </div>
     </section>
 
   </main>
