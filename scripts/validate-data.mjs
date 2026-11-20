@@ -25,6 +25,11 @@ const ACQUISITION = new Set(['text', 'table', 'text_or_table', 'graph', 'compute
 const AGE_IDS = ['under-1', '1-5', '5-10', '10-15', 'adult'];
 const MIN_POINTS_NO_WARNING = 4;
 
+// The index lists dataset ids; it is not a dataset itself.
+const DATASET_INDEX_NAME = 'index.json';
+// Ids become part of a fetch URL in the browser, so keep them to a safe charset.
+const SAFE_DATASET_ID = /^[a-z0-9-]+$/;
+
 const isNum = (v) => typeof v === 'number' && Number.isFinite(v);
 
 function loadJson(relPath) {
@@ -89,7 +94,7 @@ const REQUIRED_DATASET_KEYS = [
 let datasetFiles = [];
 try {
   datasetFiles = readdirSync(join(ROOT, 'data', 'datasets'))
-    .filter((f) => f.endsWith('.json'));
+    .filter((f) => f.endsWith('.json') && f !== DATASET_INDEX_NAME);
 } catch (e) {
   fail('data/datasets', `cannot list folder (${e.message})`);
 }
@@ -147,6 +152,35 @@ for (const fileName of datasetFiles) {
       fail(rel, `${where}: dataset is "documented" but the point is "${p.status}"`);
     }
   });
+}
+
+// ---------- dataset index ----------
+// The browser cannot list folders, so data/datasets/index.json is the single
+// source of truth for which datasets the app loads. It must match the files.
+const indexFile = `data/datasets/${DATASET_INDEX_NAME}`;
+const indexData = loadJson(indexFile);
+
+if (indexData && Array.isArray(indexData.datasets)) {
+  const listed = new Set();
+  for (const id of indexData.datasets) {
+    if (typeof id !== 'string' || !SAFE_DATASET_ID.test(id)) {
+      fail(indexFile, `invalid dataset id ${JSON.stringify(id)} (use a-z, 0-9 and "-" only)`);
+      continue;
+    }
+    if (listed.has(id)) fail(indexFile, `duplicate id "${id}"`);
+    listed.add(id);
+    if (!datasetFiles.includes(`${id}.json`)) {
+      fail(indexFile, `"${id}" is listed but data/datasets/${id}.json does not exist`);
+    }
+  }
+  for (const fileName of datasetFiles) {
+    const id = fileName.slice(0, -'.json'.length);
+    if (!listed.has(id)) {
+      fail(indexFile, `${fileName} exists but is not listed in the index`);
+    }
+  }
+} else if (indexData) {
+  fail(indexFile, 'missing "datasets" array');
 }
 
 // ---------- anthropometry ----------
