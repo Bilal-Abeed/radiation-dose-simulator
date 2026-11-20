@@ -620,7 +620,7 @@ fieldset.field {
   color: var(--color-on-primary);
 }
 
-/* Center item: simulation, raised purple circle */
+/* Center item: home, raised purple circle */
 .bottom-nav__item--center {
   justify-content: flex-end;
   padding-block-end: var(--space-1);
@@ -668,8 +668,8 @@ fieldset.field {
   background: var(--color-bg-alt);
 }
 
-/* ---------- Floating navigation (desktop only) ---------- */
-.floating-nav {
+/* ---------- Side navigation (desktop only, collapsible) ---------- */
+.side-nav {
   display: none;
 }
 
@@ -703,9 +703,22 @@ fieldset.field {
 
 /* ---------- Desktop ---------- */
 @media (min-width: 1024px) {
-  /* Room for the floating bar */
+  /* Side nav widths (layout values, used by the nav and by the page padding) */
+  :root {
+    --side-nav-width: 15rem;
+    --side-nav-width-collapsed: 4.5rem;
+  }
+
+  /* Room for the side nav on the inline-start side (the right in RTL).
+     No bottom bar here, so the bottom reserve is removed. */
   body {
-    padding-block-end: calc(var(--nav-height) + var(--space-6));
+    padding-block-end: 0;
+    padding-inline-start: var(--side-nav-width);
+    transition: padding-inline-start var(--transition);
+  }
+
+  body:has(.side-nav--collapsed) {
+    padding-inline-start: var(--side-nav-width-collapsed);
   }
 
   .col-3 { grid-column: span 3; }
@@ -735,45 +748,81 @@ fieldset.field {
     display: none;
   }
 
-  .floating-nav {
+  /* Side nav: full height, fixed on the inline-start side, no top bar */
+  .side-nav {
     position: fixed;
-    inset-inline: 0;
-    inset-block-end: var(--space-5);
+    inset-block: 0;
+    inset-inline-start: 0;
     z-index: 50;
     display: flex;
+    flex-direction: column;
     gap: var(--space-1);
-    width: max-content;
-    max-width: calc(100% - 2rem);
-    margin-inline: auto;
-    padding: var(--space-2);
+    width: var(--side-nav-width);
+    padding: var(--space-3);
+    overflow-x: hidden;
+    overflow-y: auto;
     background: var(--color-surface);
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-pill);
-    box-shadow: var(--shadow-float);
+    border-inline-end: 1px solid var(--color-border);
+    transition: width var(--transition);
   }
 
-  .floating-nav__item {
-    display: inline-flex;
+  .side-nav--collapsed {
+    width: var(--side-nav-width-collapsed);
+  }
+
+  .side-nav__toggle,
+  .side-nav__item {
+    display: flex;
     align-items: center;
-    gap: var(--space-2);
+    gap: var(--space-3);
+    width: 100%;
     min-height: var(--tap-target);
-    padding-inline: var(--space-4);
+    padding-block: 0;
+    padding-inline: var(--space-3);
+    font-family: inherit;
     font-size: var(--text-sm);
     font-weight: var(--weight-medium);
+    line-height: 1.2;
+    text-align: start;
+    white-space: nowrap;
     color: var(--color-text-muted);
     text-decoration: none;
-    border-radius: var(--radius-pill);
+    background: none;
+    border: 0;
+    border-radius: var(--radius-sm);
+    cursor: pointer;
     transition: background var(--transition), color var(--transition);
   }
 
-  .floating-nav__item:hover {
+  .side-nav__toggle {
+    margin-block-end: var(--space-3);
+  }
+
+  .side-nav__toggle:hover,
+  .side-nav__item:hover {
     background: var(--color-bg-alt);
     color: var(--color-text);
   }
 
-  .floating-nav__item[aria-current="page"] {
+  /* The nav clips its overflow, so keep the focus ring inside the items */
+  .side-nav__toggle:focus,
+  .side-nav__item:focus {
+    outline-offset: -2px;
+  }
+
+  .side-nav__item[aria-current="page"] {
     background: var(--color-primary);
     color: var(--color-on-primary);
+  }
+
+  /* Collapsed: icons only; labels stay available to screen readers */
+  .side-nav--collapsed .side-nav__label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
   }
 }
 
