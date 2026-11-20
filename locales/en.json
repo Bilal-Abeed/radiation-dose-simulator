@@ -5,7 +5,8 @@
     "tagline": "Dose ratio by depth, with age-based body dimension references",
     "disclaimer": "A research tool. Not for therapeutic decisions before scientific verification.",
     "credit_research": "Research and concept: Fatima Abdullah Abeed",
-    "credit_development": "Design and development: Bilal Abdullah Abeed"
+    "credit_development": "Design and development: Bilal Abdullah Abeed",
+    "contact_label": "Contact the developer"
   },
   "nav": {
     "label": "Main navigation",
