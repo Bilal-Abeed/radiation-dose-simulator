@@ -178,19 +178,19 @@
     </a>
   </div>
 
-  <!-- Bottom bar (below 1024px). DOM order in RTL, shown right to left: home, data, simulation, comparison, more -->
+  <!-- Bottom bar (below 1024px). DOM order in RTL, shown right to left: simulation, data, home (center), comparison, more -->
   <nav class="bottom-nav" data-i18n-attr="aria-label:nav.label">
-    <a class="bottom-nav__item" href="#home" aria-current="page">
-      <span class="bottom-nav__icon"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-home"></use></svg></span>
-      <span data-i18n="nav.home"></span>
+    <a class="bottom-nav__item" href="#simulation">
+      <span class="bottom-nav__icon"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-calculator"></use></svg></span>
+      <span data-i18n="nav.simulation"></span>
     </a>
     <a class="bottom-nav__item" href="#data">
       <span class="bottom-nav__icon"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-layers"></use></svg></span>
       <span data-i18n="nav.data"></span>
     </a>
-    <a class="bottom-nav__item bottom-nav__item--center" href="#simulation">
-      <span class="bottom-nav__icon"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-calculator"></use></svg></span>
-      <span data-i18n="nav.simulation"></span>
+    <a class="bottom-nav__item bottom-nav__item--center" href="#home" aria-current="page">
+      <span class="bottom-nav__icon"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-home"></use></svg></span>
+      <span data-i18n="nav.home"></span>
     </a>
     <a class="bottom-nav__item" href="#comparison">
       <span class="bottom-nav__icon"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-compare"></use></svg></span>
@@ -202,31 +202,35 @@
     </button>
   </nav>
 
-  <!-- Floating bar (1024px and up) -->
-  <nav class="floating-nav" data-i18n-attr="aria-label:nav.label">
-    <a class="floating-nav__item" href="#home" aria-current="page">
+  <!-- Side nav (1024px and up), collapsible. app.js toggles .side-nav--collapsed and the toggle's aria-expanded and label -->
+  <nav class="side-nav" id="side-nav" data-i18n-attr="aria-label:nav.label">
+    <button class="side-nav__toggle" type="button" aria-expanded="true" aria-controls="side-nav">
+      <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-menu"></use></svg>
+      <span class="side-nav__label" data-i18n="nav.collapse"></span>
+    </button>
+    <a class="side-nav__item" href="#home" aria-current="page" data-i18n-attr="title:nav.home">
       <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-home"></use></svg>
-      <span data-i18n="nav.home"></span>
+      <span class="side-nav__label" data-i18n="nav.home"></span>
     </a>
-    <a class="floating-nav__item" href="#simulation">
+    <a class="side-nav__item" href="#simulation" data-i18n-attr="title:nav.simulation">
       <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-calculator"></use></svg>
-      <span data-i18n="nav.simulation"></span>
+      <span class="side-nav__label" data-i18n="nav.simulation"></span>
     </a>
-    <a class="floating-nav__item" href="#data">
+    <a class="side-nav__item" href="#data" data-i18n-attr="title:nav.data">
       <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-layers"></use></svg>
-      <span data-i18n="nav.data"></span>
+      <span class="side-nav__label" data-i18n="nav.data"></span>
     </a>
-    <a class="floating-nav__item" href="#comparison">
+    <a class="side-nav__item" href="#comparison" data-i18n-attr="title:nav.comparison">
       <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-compare"></use></svg>
-      <span data-i18n="nav.comparison"></span>
+      <span class="side-nav__label" data-i18n="nav.comparison"></span>
     </a>
-    <a class="floating-nav__item" href="#references">
+    <a class="side-nav__item" href="#references" data-i18n-attr="title:nav.references">
       <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-book"></use></svg>
-      <span data-i18n="nav.references"></span>
+      <span class="side-nav__label" data-i18n="nav.references"></span>
     </a>
-    <a class="floating-nav__item" href="#report">
+    <a class="side-nav__item" href="#report" data-i18n-attr="title:nav.report">
       <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-file"></use></svg>
-      <span data-i18n="nav.report"></span>
+      <span class="side-nav__label" data-i18n="nav.report"></span>
     </a>
   </nav>
 

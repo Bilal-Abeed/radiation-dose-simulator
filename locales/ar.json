@@ -17,7 +17,9 @@
     "more": "المزيد",
     "references": "المراجع",
     "report": "التقرير",
-    "skip_to_content": "انتقل إلى المحتوى"
+    "skip_to_content": "انتقل إلى المحتوى",
+    "collapse": "اطوِ القائمة",
+    "expand": "افتح القائمة"
   },
   "pages": {
     "home": "الرئيسية",
