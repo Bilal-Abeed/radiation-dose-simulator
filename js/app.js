@@ -1,12 +1,12 @@
 /**
  * js/app.js — application shell for the dose simulator.
  *
- * This step covers: language, data loading, hash navigation, the "More"
- * menu (phone/tablet) and the collapsible side nav (desktop).
+ * Covers: language (with switch buttons), data loading, hash navigation,
+ * the "More" menu (phone/tablet) and the collapsible side nav (desktop).
  * Simulation logic is added in the next steps.
  */
 
-import { setLanguage, DEFAULT_LANGUAGE } from './i18n.js';
+import { setLanguage, DEFAULT_LANGUAGE, SUPPORTED_LANGUAGES } from './i18n.js';
 import { loadAll } from './data.js';
 
 const PAGES = ['home', 'simulation', 'data', 'comparison', 'references', 'report'];
@@ -14,6 +14,18 @@ const DEFAULT_PAGE = 'home';
 /** Pages reachable only through the "More" menu on phone/tablet. */
 const MORE_PAGES = ['references', 'report'];
 const SIDE_NAV_STORAGE_KEY = 'dose-simulator.sideNavCollapsed';
+const LANGUAGE_STORAGE_KEY = 'dose-simulator.language';
+
+const LANG_SWITCH_SELECTOR = '[data-lang-switch]';
+const LANG_NAME_SELECTOR = '[data-lang-name]';
+
+/**
+ * What the switch shows: the language a click switches TO, written in that
+ * language. These are names and a letter, not translated sentences, so they
+ * stay here. ("\u0639" is the Arabic letter ain; the name is "Arabic" in Arabic.)
+ */
+const LANGUAGE_BADGE = { ar: '\u0639', en: 'E' };
+const LANGUAGE_NAME = { ar: '\u0627\u0644\u0639\u0631\u0628\u064a\u0629', en: 'English' };
 
 /** Shared state, read by the simulation code added later. */
 export const state = {
@@ -21,6 +33,83 @@ export const state = {
   data: null,
   dataError: null,
 };
+
+/* ------------------------------------------------------------------ */
+/* Language                                                            */
+/* ------------------------------------------------------------------ */
+
+let currentLanguage = DEFAULT_LANGUAGE;
+let switchingLanguage = false;
+const languageListeners = new Set();
+
+/**
+ * Register a function to run after the language changes, e.g. to redraw
+ * the chart and warnings. It receives (t, lang).
+ */
+export function onLanguageChange(callback) {
+  languageListeners.add(callback);
+}
+
+function readStoredLanguage() {
+  try {
+    const stored = window.localStorage.getItem(LANGUAGE_STORAGE_KEY);
+    return SUPPORTED_LANGUAGES.includes(stored) ? stored : DEFAULT_LANGUAGE;
+  } catch {
+    return DEFAULT_LANGUAGE;
+  }
+}
+
+function storeLanguage(lang) {
+  try {
+    window.localStorage.setItem(LANGUAGE_STORAGE_KEY, lang);
+  } catch {
+    /* storage unavailable: the choice just lasts for this visit */
+  }
+}
+
+/** The other supported language (the one a click switches to). */
+function getOtherLanguage() {
+  return currentLanguage === 'ar' ? 'en' : 'ar';
+}
+
+function updateLanguageControls() {
+  const other = getOtherLanguage();
+  for (const button of document.querySelectorAll(LANG_SWITCH_SELECTOR)) {
+    const badge = button.querySelector('.lang-badge');
+    const name = button.querySelector(LANG_NAME_SELECTOR);
+    if (badge) badge.textContent = LANGUAGE_BADGE[other];
+    if (name) name.textContent = LANGUAGE_NAME[other];
+  }
+}
+
+async function applyLanguage(lang) {
+  state.t = await setLanguage(lang);
+  currentLanguage = lang;
+  updateLanguageControls();
+  for (const callback of languageListeners) {
+    callback(state.t, lang);
+  }
+}
+
+async function handleLanguageClick() {
+  if (switchingLanguage) return;
+  switchingLanguage = true;
+  const next = getOtherLanguage();
+  try {
+    await applyLanguage(next);
+    storeLanguage(next);
+  } catch (error) {
+    console.error('[app] Could not switch the language.', error);
+  } finally {
+    switchingLanguage = false;
+  }
+}
+
+function initLanguageSwitch() {
+  for (const button of document.querySelectorAll(LANG_SWITCH_SELECTOR)) {
+    button.addEventListener('click', handleLanguageClick);
+  }
+}
 
 /* ------------------------------------------------------------------ */
 /* Navigation                                                          */
@@ -148,9 +237,10 @@ function initMoreMenu() {
     }
   });
 
-  // Choosing an item closes it (navigation itself happens through the hash).
+  // Choosing an item (a page link or the language switch) closes it.
+  // Navigation itself happens through the hash.
   menu.addEventListener('click', (event) => {
-    if (event.target.closest('a')) closeMoreMenu();
+    if (event.target.closest('a, button')) closeMoreMenu();
   });
 }
 
@@ -208,12 +298,14 @@ function initSideNav() {
 /* ------------------------------------------------------------------ */
 
 async function init() {
-  // 1. Language first, so every later piece of text can use state.t.
+  // 1. Language first (the saved choice, else Arabic), so every later
+  //    piece of text can use state.t.
   try {
-    state.t = await setLanguage(DEFAULT_LANGUAGE);
+    await applyLanguage(readStoredLanguage());
   } catch (error) {
     console.error('[app] Could not load the language file.', error);
   }
+  initLanguageSwitch();
 
   // 2. Navigation works even if the data fails to load.
   initNavigation();

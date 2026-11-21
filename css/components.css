@@ -826,4 +826,38 @@ fieldset.field {
   }
 }
 
+/* Language switch item (More menu on phone/tablet, side nav on desktop).
+   The badge shows the letter of the language the click switches to. */
+.lang-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  inline-size: 1.75rem;
+  block-size: 1.75rem;
+  direction: ltr;
+  font-size: var(--text-xs);
+  font-weight: var(--weight-medium);
+  line-height: 1;
+  color: var(--color-primary);
+  border: 1px solid var(--color-primary);
+  border-radius: var(--radius-pill);
+}
+
+/* A <button> used as a More-menu item */
+button.more-menu__item {
+  inline-size: 100%;
+  font: inherit;
+  text-align: start;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+@media (min-width: 1024px) {
+  .side-nav__item--lang {
+    margin-block-start: auto;
+  }
+}
+
 /* end of components.css */

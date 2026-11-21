@@ -181,6 +181,7 @@
     "close": "Close",
     "retry": "Try again",
     "details": "Details",
-    "back": "Back"
+    "back": "Back",
+    "language_switch": "Switch to Arabic"
   }
 }
