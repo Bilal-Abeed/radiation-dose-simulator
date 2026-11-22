@@ -3,12 +3,12 @@
  *
  * Covers: language (with switch buttons), data loading, hash navigation,
  * the "More" menu (phone/tablet), the collapsible side nav (desktop) and
- * the dataset list and beam data of the simulation page.
- * The rest of the simulation logic is added in the next steps.
+ * the simulation page: dataset list, beam data, age group, depth and the
+ * PDD result. Warnings, chart and source panel are added in the next steps.
  */
 
 import { setLanguage, DEFAULT_LANGUAGE, SUPPORTED_LANGUAGES } from './i18n.js';
-import { loadAll } from './data.js';
+import { loadAll, getCategory, evaluate } from './data.js';
 
 const PAGES = ['home', 'simulation', 'data', 'comparison', 'references', 'report'];
 const DEFAULT_PAGE = 'home';
@@ -28,8 +28,10 @@ const LANG_NAME_SELECTOR = '[data-lang-name]';
 const LANGUAGE_BADGE = { ar: '\u0639', en: 'E' };
 const LANGUAGE_NAME = { ar: '\u0627\u0644\u0639\u0631\u0628\u064a\u0629', en: 'English' };
 
-/** Shown in the beam list when there is no value to show. */
+/** Shown where there is no value to show. */
 const EMPTY_VALUE = '\u2014';
+/** Left-to-right mark: keeps "87.55%" in order inside right-to-left text. */
+const LRM = '\u200E';
 
 /** Shared state, read by the simulation code added later. */
 export const state = {
@@ -37,6 +39,7 @@ export const state = {
   data: null,
   dataError: null,
   datasetId: null,
+  categoryId: null,
 };
 
 /* ------------------------------------------------------------------ */
@@ -299,7 +302,7 @@ function initSideNav() {
 }
 
 /* ------------------------------------------------------------------ */
-/* Simulation page: dataset list and beam data                         */
+/* Simulation page                                                     */
 /* ------------------------------------------------------------------ */
 
 function setText(id, text) {
@@ -344,6 +347,108 @@ function renderBeam() {
   setText('beam-institution', dataset.institution || EMPTY_VALUE);
 }
 
+/** Show or clear the message under the depth field. */
+function setDepthError(message) {
+  const field = document.getElementById('depth-field');
+  setText('depth-error', message || '');
+  if (field) field.classList.toggle('field--invalid', Boolean(message));
+}
+
+/** Result tile back to its empty state. */
+function showNoResult() {
+  setText('result-value', EMPTY_VALUE);
+  setText('result-meta', '');
+  const label = document.querySelector('.sim-result .result-tile__label');
+  if (label) label.textContent = state.t('result.title');
+}
+
+/** Turn an error from evaluate() into the translated message. */
+function describeEvaluateError(error) {
+  switch (error.code) {
+    case 'out_of_range':
+      return state.t('warnings.out_of_range', error.params);
+    case 'invalid_depth':
+      return state.t('errors.depth_invalid');
+    case 'invalid_category':
+      return state.t('errors.age_required');
+    default:
+      return state.t('errors.depth_invalid');
+  }
+}
+
+/**
+ * Read the three inputs, compute the PDD and show it. Nothing is guessed:
+ * with a missing input the result stays empty; a depth outside the dataset
+ * range shows an error and no number.
+ */
+function updateSimulation() {
+  setDepthError('');
+  showNoResult();
+
+  const input = document.getElementById('depth-input');
+  if (!input || !state.data) return;
+
+  if (input.validity.badInput) {
+    setDepthError(state.t('errors.depth_invalid'));
+    return;
+  }
+
+  const raw = input.value.trim();
+  if (raw === '') return;
+
+  const depth = Number(raw);
+  if (!Number.isFinite(depth)) {
+    setDepthError(state.t('errors.depth_invalid'));
+    return;
+  }
+  if (depth < 0) {
+    setDepthError(state.t('errors.depth_negative'));
+    return;
+  }
+
+  const dataset = getSelectedDataset();
+  const category = state.categoryId
+    ? getCategory(state.data.anthropometry, state.categoryId)
+    : null;
+  if (!dataset || !category) return;
+
+  const result = evaluate({ dataset, category, depth });
+  if (!result.ok) {
+    setDepthError(describeEvaluateError(result.error));
+    return;
+  }
+
+  const label = document.querySelector('.sim-result .result-tile__label');
+  if (label) label.textContent = state.t('result.label', { depth: result.depth });
+  setText(
+    'result-value',
+    `${LRM}${result.pdd.toFixed(2)}${state.t('result.unit')}${LRM}`
+  );
+  setText(
+    'result-meta',
+    `${state.t('result.method')} \u00B7 ${state.t('result.reference', { reference: dataset.reference_id })}`
+  );
+}
+
+/** Wire the age pills and the depth field. */
+function initSimulationInputs() {
+  const pills = document.getElementById('age-pills');
+  if (pills) {
+    pills.addEventListener('click', (event) => {
+      const pill = event.target.closest('.age-pill');
+      if (!pill) return;
+      state.categoryId = pill.dataset.age;
+      for (const other of pills.querySelectorAll('.age-pill')) {
+        other.setAttribute('aria-pressed', String(other === pill));
+      }
+      updateSimulation();
+    });
+  }
+
+  const input = document.getElementById('depth-input');
+  if (input) input.addEventListener('input', updateSimulation);
+}
+
 /**
  * Fill #dataset-select from the loaded datasets. The first option is the
  * placeholder written in index.html (translated by data-i18n), so it is kept.
@@ -365,11 +470,14 @@ function populateDatasets() {
   select.addEventListener('change', () => {
     state.datasetId = select.value || null;
     renderBeam();
+    updateSimulation();
   });
 }
 
-// The beam list contains translated text, so it is redrawn on language change.
+// Beam list, result label and messages contain translated text,
+// so they are redrawn on language change.
 onLanguageChange(renderBeam);
+onLanguageChange(updateSimulation);
 
 /* ------------------------------------------------------------------ */
 /* Start-up                                                            */
@@ -389,6 +497,7 @@ async function init() {
   initNavigation();
   initMoreMenu();
   initSideNav();
+  initSimulationInputs();
 
   // 3. Data. The loading and error screens are added with the simulation page.
   try {
