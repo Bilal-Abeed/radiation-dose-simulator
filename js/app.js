@@ -3,7 +3,7 @@
  *
  * Covers: language (with switch buttons), data loading, hash navigation,
  * the "More" menu (phone/tablet), the collapsible side nav (desktop) and
- * the dataset list of the simulation page.
+ * the dataset list and beam data of the simulation page.
  * The rest of the simulation logic is added in the next steps.
  */
 
@@ -27,6 +27,9 @@ const LANG_NAME_SELECTOR = '[data-lang-name]';
  */
 const LANGUAGE_BADGE = { ar: '\u0639', en: 'E' };
 const LANGUAGE_NAME = { ar: '\u0627\u0644\u0639\u0631\u0628\u064a\u0629', en: 'English' };
+
+/** Shown in the beam list when there is no value to show. */
+const EMPTY_VALUE = '\u2014';
 
 /** Shared state, read by the simulation code added later. */
 export const state = {
@@ -296,8 +299,50 @@ function initSideNav() {
 }
 
 /* ------------------------------------------------------------------ */
-/* Simulation page: dataset list                                       */
+/* Simulation page: dataset list and beam data                         */
 /* ------------------------------------------------------------------ */
+
+function setText(id, text) {
+  const element = document.getElementById(id);
+  if (element) element.textContent = text;
+}
+
+/** The selected dataset object, or null when nothing is selected. */
+function getSelectedDataset() {
+  if (!state.data || !state.datasetId) return null;
+  return state.data.datasets.find((dataset) => dataset.id === state.datasetId) ?? null;
+}
+
+/**
+ * Fill the read-only beam list (#beam-*) from the selected dataset.
+ * "MV" and "cm" are technical unit symbols, not translated sentences.
+ * Device and institution come from the data file and are shown as they are.
+ */
+function renderBeam() {
+  const dataset = getSelectedDataset();
+
+  if (!dataset) {
+    for (const id of [
+      'beam-radiation-type',
+      'beam-energy',
+      'beam-field-size',
+      'beam-ssd',
+      'beam-device',
+      'beam-institution',
+    ]) {
+      setText(id, EMPTY_VALUE);
+    }
+    return;
+  }
+
+  const typeKey = dataset.radiation_type === 'photon' ? 'beam.photon' : 'beam.unknown';
+  setText('beam-radiation-type', state.t(typeKey));
+  setText('beam-energy', `${dataset.energy_mv} MV`);
+  setText('beam-field-size', `${String(dataset.field_size_cm).replace('x', '\u00D7')} cm`);
+  setText('beam-ssd', `${dataset.ssd_cm} cm`);
+  setText('beam-device', dataset.device || EMPTY_VALUE);
+  setText('beam-institution', dataset.institution || EMPTY_VALUE);
+}
 
 /**
  * Fill #dataset-select from the loaded datasets. The first option is the
@@ -319,8 +364,12 @@ function populateDatasets() {
 
   select.addEventListener('change', () => {
     state.datasetId = select.value || null;
+    renderBeam();
   });
 }
+
+// The beam list contains translated text, so it is redrawn on language change.
+onLanguageChange(renderBeam);
 
 /* ------------------------------------------------------------------ */
 /* Start-up                                                            */
