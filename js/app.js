@@ -1,9 +1,10 @@
 /**
- * js/app.js — application shell for the dose simulator.
+ * js/app.js - application shell for the dose simulator.
  *
  * Covers: language (with switch buttons), data loading, hash navigation,
- * the "More" menu (phone/tablet) and the collapsible side nav (desktop).
- * Simulation logic is added in the next steps.
+ * the "More" menu (phone/tablet), the collapsible side nav (desktop) and
+ * the dataset list of the simulation page.
+ * The rest of the simulation logic is added in the next steps.
  */
 
 import { setLanguage, DEFAULT_LANGUAGE, SUPPORTED_LANGUAGES } from './i18n.js';
@@ -32,6 +33,7 @@ export const state = {
   t: (key) => key,
   data: null,
   dataError: null,
+  datasetId: null,
 };
 
 /* ------------------------------------------------------------------ */
@@ -294,6 +296,33 @@ function initSideNav() {
 }
 
 /* ------------------------------------------------------------------ */
+/* Simulation page: dataset list                                       */
+/* ------------------------------------------------------------------ */
+
+/**
+ * Fill #dataset-select from the loaded datasets. The first option is the
+ * placeholder written in index.html (translated by data-i18n), so it is kept.
+ * Dataset names come from the data files and are shown as they are.
+ */
+function populateDatasets() {
+  const select = document.getElementById('dataset-select');
+  if (!select || !state.data) return;
+
+  while (select.options.length > 1) select.remove(1);
+
+  for (const dataset of state.data.datasets) {
+    const option = document.createElement('option');
+    option.value = dataset.id;
+    option.textContent = dataset.name;
+    select.append(option);
+  }
+
+  select.addEventListener('change', () => {
+    state.datasetId = select.value || null;
+  });
+}
+
+/* ------------------------------------------------------------------ */
 /* Start-up                                                            */
 /* ------------------------------------------------------------------ */
 
@@ -318,6 +347,7 @@ async function init() {
     if (state.data.problems.length > 0) {
       console.warn('[app] Some datasets were skipped:', state.data.problems);
     }
+    populateDatasets();
   } catch (error) {
     state.dataError = error;
     console.error('[app] Could not load the data files.', error);
