@@ -25,6 +25,10 @@ const ACQUISITION = new Set(['text', 'table', 'text_or_table', 'graph', 'compute
 const AGE_IDS = ['under-1', '1-5', '5-10', '10-15', 'adult'];
 const MIN_POINTS_NO_WARNING = 4;
 
+// Phantom ages are point ages from the source studies (not the app's age
+// categories), so they are kept separate from AGE_IDS on purpose.
+const PHANTOM_AGES = new Set(['newborn', '1', '5', '10', '15', 'adult']);
+
 // The index lists dataset ids; it is not a dataset itself.
 const DATASET_INDEX_NAME = 'index.json';
 // Ids become part of a fetch URL in the browser, so keep them to a safe charset.
@@ -66,7 +70,7 @@ if (refsData && Array.isArray(refsData.references)) {
   fail(refsFile, 'missing "references" array');
 }
 
-// Returns the reference status after checking the id exists and is usable.
+// Checks the reference id exists and is usable as a source.
 function checkReference(file, refId) {
   if (!refId) {
     fail(file, 'missing reference_id (every published value needs a source)');
@@ -82,6 +86,34 @@ function checkReference(file, refId) {
     fail(file, `reference "${refId}" is "${status}" and cannot be used as a source`);
   } else if (WARN_REF_STATUS.has(status)) {
     warn(file, `reference "${refId}" is "${status}" (verify before publishing)`);
+  }
+}
+
+// Checks an index file against the files found in its folder (both directions).
+// The browser cannot list folders, so the index is the source of truth.
+function checkIndex(indexFile, folderRel, files) {
+  const indexData = loadJson(indexFile);
+  if (indexData && Array.isArray(indexData.datasets)) {
+    const listed = new Set();
+    for (const id of indexData.datasets) {
+      if (typeof id !== 'string' || !SAFE_DATASET_ID.test(id)) {
+        fail(indexFile, `invalid dataset id ${JSON.stringify(id)} (use a-z, 0-9 and "-" only)`);
+        continue;
+      }
+      if (listed.has(id)) fail(indexFile, `duplicate id "${id}"`);
+      listed.add(id);
+      if (!files.includes(`${id}.json`)) {
+        fail(indexFile, `"${id}" is listed but ${folderRel}/${id}.json does not exist`);
+      }
+    }
+    for (const fileName of files) {
+      const id = fileName.slice(0, -'.json'.length);
+      if (!listed.has(id)) {
+        fail(indexFile, `${fileName} exists but is not listed in the index`);
+      }
+    }
+  } else if (indexData) {
+    fail(indexFile, 'missing "datasets" array');
   }
 }
 
@@ -111,7 +143,7 @@ for (const fileName of datasetFiles) {
     fail(rel, `id "${ds.id}" does not match the file name`);
   }
   if (ds.type !== undefined && ds.type !== 'pdd') {
-    fail(rel, `unsupported type "${ds.type}" (only "pdd" for now)`);
+    fail(rel, `unsupported type "${ds.type}" (only "pdd" in this folder)`);
   }
   if (ds.status !== undefined && !VALUE_STATUS.has(ds.status)) {
     fail(rel, `unknown dataset status "${ds.status}"`);
@@ -155,32 +187,84 @@ for (const fileName of datasetFiles) {
 }
 
 // ---------- dataset index ----------
-// The browser cannot list folders, so data/datasets/index.json is the single
-// source of truth for which datasets the app loads. It must match the files.
-const indexFile = `data/datasets/${DATASET_INDEX_NAME}`;
-const indexData = loadJson(indexFile);
+checkIndex(`data/datasets/${DATASET_INDEX_NAME}`, 'data/datasets', datasetFiles);
 
-if (indexData && Array.isArray(indexData.datasets)) {
-  const listed = new Set();
-  for (const id of indexData.datasets) {
-    if (typeof id !== 'string' || !SAFE_DATASET_ID.test(id)) {
-      fail(indexFile, `invalid dataset id ${JSON.stringify(id)} (use a-z, 0-9 and "-" only)`);
+// ---------- dispersed-dose ratio sets (optional folder) ----------
+// Dose to a non-target organ as a percentage of the target dose, from
+// published Monte Carlo studies. NOT a PDD and never mixed with PDD datasets.
+const DISPERSED_DIR = 'data/dispersed';
+const REQUIRED_DISPERSED_KEYS = [
+  'id', 'name', 'type', 'radiation_type', 'energy_mv', 'model',
+  'target', 'status', 'points',
+];
+
+let dispersedFiles = null; // null = folder does not exist (feature not started)
+try {
+  dispersedFiles = readdirSync(join(ROOT, DISPERSED_DIR))
+    .filter((f) => f.endsWith('.json') && f !== DATASET_INDEX_NAME);
+} catch (e) {
+  if (e.code !== 'ENOENT') fail(DISPERSED_DIR, `cannot list folder (${e.message})`);
+}
+
+if (dispersedFiles) {
+  for (const fileName of dispersedFiles) {
+    const rel = `${DISPERSED_DIR}/${fileName}`;
+    const ds = loadJson(rel);
+    if (!ds) continue;
+
+    for (const key of REQUIRED_DISPERSED_KEYS) {
+      if (ds[key] === undefined) fail(rel, `missing field "${key}"`);
+    }
+    if (ds.id !== undefined && `${ds.id}.json` !== fileName) {
+      fail(rel, `id "${ds.id}" does not match the file name`);
+    }
+    if (ds.type !== undefined && ds.type !== 'dispersed_ratio') {
+      fail(rel, `unsupported type "${ds.type}" (only "dispersed_ratio" in this folder)`);
+    }
+    if (ds.status !== undefined && !VALUE_STATUS.has(ds.status)) {
+      fail(rel, `unknown dataset status "${ds.status}"`);
+    }
+
+    if (!Array.isArray(ds.points)) {
+      if (ds.points !== undefined) fail(rel, '"points" must be an array');
       continue;
     }
-    if (listed.has(id)) fail(indexFile, `duplicate id "${id}"`);
-    listed.add(id);
-    if (!datasetFiles.includes(`${id}.json`)) {
-      fail(indexFile, `"${id}" is listed but data/datasets/${id}.json does not exist`);
-    }
+    if (ds.points.length < 1) fail(rel, 'at least one point is required');
+
+    const seenPairs = new Set();
+    ds.points.forEach((p, i) => {
+      const where = `point #${i + 1}`;
+      if (!PHANTOM_AGES.has(p.phantom_age)) {
+        fail(rel, `${where}: unknown phantom_age "${p.phantom_age}"`);
+      }
+      if (typeof p.organ !== 'string' || p.organ.trim() === '') {
+        fail(rel, `${where}: organ must be a non-empty string`);
+      }
+      const pair = `${p.phantom_age}|${p.organ}`;
+      if (seenPairs.has(pair)) fail(rel, `${where}: duplicate (phantom_age, organ) "${pair}"`);
+      seenPairs.add(pair);
+
+      if (!isNum(p.ratio_percent) || p.ratio_percent < 0 || p.ratio_percent > 100) {
+        fail(rel, `${where}: ratio_percent must be a number between 0 and 100`);
+      }
+      if (!ACQUISITION.has(p.acquisition)) {
+        fail(rel, `${where}: unknown acquisition "${p.acquisition}"`);
+      }
+      if (!VALUE_STATUS.has(p.status)) {
+        fail(rel, `${where}: unknown status "${p.status}"`);
+      } else {
+        if (p.acquisition === 'computed' && p.status !== 'computed') {
+          fail(rel, `${where}: acquisition is "computed" but status is "${p.status}"`);
+        }
+        if (ds.status === 'documented' && p.status !== 'documented') {
+          fail(rel, `${where}: dataset is "documented" but the point is "${p.status}"`);
+        }
+      }
+      checkReference(`${rel} ${where}`, p.reference_id);
+    });
   }
-  for (const fileName of datasetFiles) {
-    const id = fileName.slice(0, -'.json'.length);
-    if (!listed.has(id)) {
-      fail(indexFile, `${fileName} exists but is not listed in the index`);
-    }
-  }
-} else if (indexData) {
-  fail(indexFile, 'missing "datasets" array');
+
+  checkIndex(`${DISPERSED_DIR}/${DATASET_INDEX_NAME}`, DISPERSED_DIR, dispersedFiles);
 }
 
 // ---------- anthropometry ----------
@@ -221,7 +305,9 @@ if (anthro && Array.isArray(anthro.categories)) {
 
 // ---------- report ----------
 console.log(`References: ${refs.size}, datasets: ${datasetFiles.length}`);
+if (dispersedFiles) console.log(`Dispersed-ratio sets: ${dispersedFiles.length}`);
 for (const w of warnings) console.log(`WARNING  ${w}`);
 for (const e of errors) console.log(`ERROR    ${e}`);
 console.log(`\nResult: ${errors.length} error(s), ${warnings.length} warning(s)`);
 process.exit(errors.length > 0 ? 1 : 0);
+// end of validate-data.mjs
