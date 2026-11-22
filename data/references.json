@@ -1,5 +1,5 @@
 {
-  "version": 2,
+  "version": 3,
   "references": [
     {
       "id": "ref-1",
@@ -119,6 +119,26 @@
       "verification": {
         "status": "needs_check",
         "note": "المصدر الأولي لأرقام AP في جدول AAPM (ref-3)، والتفاصيل مأخوذة من قائمة مراجع وثيقة AAPM. لم يُفتح المقال نفسه بعد: يلزم استكمال العنوان وقائمة المؤلفين وDOI من المصدر، والتأكد من أن أرقام AP فيه تطابق ما نقلته AAPM."
+      }
+    },
+    {
+      "id": "ref-10",
+      "citation": "Shahmohammadi Beni M, Krstic D, Nikezic D, Yu KN. A comparative study on dispersed doses during photon and proton radiation therapy in pediatric applications. PLoS One. 2021;16(3):e0248300. doi:10.1371/journal.pone.0248300.",
+      "doi": "10.1371/journal.pone.0248300",
+      "url": "https://doi.org/10.1371/journal.pone.0248300",
+      "verification": {
+        "status": "read_fully",
+        "note": "قُرئ النص الكامل (22 نوفمبر 2026). محاكاة Monte Carlo (MCNP) لحزمة 6 MV على فانتومات رياضية غربية (ORNL) لحديث الولادة وأعمار 1 و5 و10 و15 سنة؛ ليست قياسات ولا بيانات ليبية. خاتمة الورقة تنسب إلى الجلد أرقاماً هي في نص النتائج للهيكل العظمي، فلا تُعتمد إلا أرقام نص النتائج."
+      }
+    },
+    {
+      "id": "ref-11",
+      "citation": "Shahmohammadi Beni M, Ng CYP, Krstic D, Nikezic D, Yu KN. Conversion coefficients for determination of dispersed photon dose during radiotherapy: NRUrad input code for MCNP. PLoS One. 2017;12(3):e0174836. doi:10.1371/journal.pone.0174836.",
+      "doi": "10.1371/journal.pone.0174836",
+      "url": "https://doi.org/10.1371/journal.pone.0174836",
+      "verification": {
+        "status": "read_fully",
+        "note": "قُرئ النص الكامل (22 نوفمبر 2026). محاكاة حزمة 6 MV على فانتوم ORNL لبالغ ذكر، بالطريقة نفسها المستعملة في ref-10. المعتمد للبالغ ما في النص فقط (العمود الفقري 35.19% من جرعة الهدف عند علاج الرئة اليسرى)؛ أرقام المخ للبالغ في رسم فقط فلا تُعتمد."
       }
     }
   ]
