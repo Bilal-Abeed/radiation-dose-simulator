@@ -860,4 +860,41 @@ button.more-menu__item {
   }
 }
 
+/* ---------- Dispersed dose card (simulation page) ---------- */
+/* Phone order: last, after .sim-beam. Same function and classes are reused
+   later on the comparison page. */
+.sim-dispersed {
+  order: 7;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.sim-dispersed .card__title,
+.sim-dispersed > p {
+  margin: 0;
+}
+
+.sim-dispersed [hidden] {
+  display: none;
+}
+
+.sim-dispersed .chart-box {
+  flex: none;
+  height: 18rem;
+  min-height: 0;
+}
+
+.chart-legend__swatch--computed {
+  background: var(--chart-3);
+}
+
+@media (min-width: 768px) {
+  .sim-dispersed { grid-column: span 12; }
+}
+
+@media (min-width: 1024px) {
+  .sim-dispersed { order: 0; }
+}
+
 /* end of components.css */
