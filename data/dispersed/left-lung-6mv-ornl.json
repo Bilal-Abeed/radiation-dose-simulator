@@ -1,0 +1,19 @@
+{
+  "id": "left-lung-6mv-ornl",
+  "name": "الجرعة المتشتتة: علاج الرئة اليسرى، 6 MV (فانتومات ORNL)",
+  "type": "dispersed_ratio",
+  "radiation_type": "photon",
+  "energy_mv": 6,
+  "model": "محاكاة Monte Carlo (MCNP) على فانتومات رياضية ORNL",
+  "target": "الرئة اليسرى",
+  "status": "documented",
+  "notes": "النسبة = جرعة العضو غير المستهدف ÷ جرعة الهدف × 100. محاكاة بفانتومات غربية وخطة علاج واحدة لكل الأعمار، وليست قياسات ولا بيانات ليبية ولا توصية سريرية. أعمار الفانتوم نقطية كما في المصدر وليست فئات التطبيق.",
+  "points": [
+    { "phantom_age": "newborn", "organ": "spine", "ratio_percent": 78.2, "acquisition": "text", "status": "documented", "reference_id": "ref-10" },
+    { "phantom_age": "1", "organ": "spine", "ratio_percent": 70, "acquisition": "text", "status": "documented", "reference_id": "ref-10" },
+    { "phantom_age": "5", "organ": "spine", "ratio_percent": 63, "acquisition": "text", "status": "documented", "reference_id": "ref-10" },
+    { "phantom_age": "10", "organ": "spine", "ratio_percent": 52.1, "acquisition": "text", "status": "documented", "reference_id": "ref-10" },
+    { "phantom_age": "15", "organ": "spine", "ratio_percent": 38.7, "acquisition": "text", "status": "documented", "reference_id": "ref-10" },
+    { "phantom_age": "adult", "organ": "spine", "ratio_percent": 35.19, "acquisition": "text", "status": "documented", "reference_id": "ref-11" }
+  ]
+}
