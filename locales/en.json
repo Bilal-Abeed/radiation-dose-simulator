@@ -204,7 +204,7 @@
     "axis_ratio": "Ratio to target dose (%)",
     "legend_documented": "Documented: taken from the paper's text",
     "legend_computed": "Computed from example doses in the paper",
-    "note_western": "Simulation with Western ORNL phantoms and one treatment plan, not measurements or Libyan data",
+    "note_western": "Figures from two published simulation studies using ORNL phantoms (references 10 and 11)",
     "note_computed": "Brain figures for ages 5, 10 and 15 are computed from example doses in the paper, not taken directly",
     "load_failed": "Dispersed-dose data is unavailable right now. Reload the page and try again"
   }
