@@ -155,6 +155,43 @@
           </dl>
         </section>
 
+        <section class="card sim-dispersed" aria-labelledby="dispersed-title">
+          <h2 class="card__title" id="dispersed-title" data-i18n="dispersed.title"></h2>
+          <p class="text-muted" data-i18n="dispersed.lead"></p>
+          <div class="dataset-chips" role="group" data-i18n-attr="aria-label:dispersed.organ_label">
+            <button type="button" class="dataset-chip" data-organ="spine" aria-pressed="true" data-i18n="dispersed.organ_spine"></button>
+            <button type="button" class="dataset-chip" data-organ="brain" aria-pressed="false" data-i18n="dispersed.organ_brain"></button>
+          </div>
+          <div class="empty-state" id="dispersed-empty" hidden>
+            <p class="empty-state__title" data-i18n="dispersed.load_failed"></p>
+          </div>
+          <div class="chart-box">
+            <canvas id="dispersed-canvas" role="img" data-i18n-attr="aria-label:dispersed.title"></canvas>
+          </div>
+          <ul class="chart-legend">
+            <li class="chart-legend__item"><span class="chart-legend__swatch"></span><span data-i18n="dispersed.legend_documented"></span></li>
+            <li class="chart-legend__item"><span class="chart-legend__swatch chart-legend__swatch--computed"></span><span data-i18n="dispersed.legend_computed"></span></li>
+          </ul>
+          <div class="table-scroll">
+            <table>
+              <caption class="sr-only" data-i18n="dispersed.title"></caption>
+              <thead>
+                <tr>
+                  <th scope="col" data-i18n="dispersed.col_age"></th>
+                  <th scope="col" data-i18n="dispersed.col_ratio"></th>
+                  <th scope="col" data-i18n="dispersed.col_status"></th>
+                  <th scope="col" data-i18n="dispersed.col_reference"></th>
+                </tr>
+              </thead>
+              <tbody id="dispersed-rows"></tbody>
+            </table>
+          </div>
+          <ul class="warning-list">
+            <li class="warning-note" data-i18n="dispersed.note_western"></li>
+            <li class="warning-note warning-note--estimated" id="dispersed-note-computed" data-i18n="dispersed.note_computed" hidden></li>
+          </ul>
+        </section>
+
       </div>
     </section>
 
