@@ -183,5 +183,29 @@
     "details": "Details",
     "back": "Back",
     "language_switch": "Switch to Arabic"
+  },
+  "dispersed": {
+    "title": "Dispersed dose by age",
+    "lead": "Share of the tumour dose reaching a neighbouring organ when treating the left lung with a 6 MV beam (simulation)",
+    "organ_label": "Organ",
+    "organ_spine": "Spine",
+    "organ_brain": "Brain",
+    "col_age": "Phantom age",
+    "col_ratio": "Ratio %",
+    "col_status": "Status",
+    "col_reference": "Reference",
+    "age_newborn": "Newborn",
+    "age_1": "1",
+    "age_5": "5",
+    "age_10": "10",
+    "age_15": "15",
+    "age_adult": "Adult",
+    "axis_age": "Phantom age (years)",
+    "axis_ratio": "Ratio to target dose (%)",
+    "legend_documented": "Documented: taken from the paper's text",
+    "legend_computed": "Computed from example doses in the paper",
+    "note_western": "Simulation with Western ORNL phantoms and one treatment plan, not measurements or Libyan data",
+    "note_computed": "Brain figures for ages 5, 10 and 15 are computed from example doses in the paper, not taken directly",
+    "load_failed": "Dispersed-dose data is unavailable right now. Reload the page and try again"
   }
 }
