@@ -186,7 +186,7 @@
   },
   "dispersed": {
     "title": "Dispersed dose by age",
-    "lead": "Share of the tumour dose reaching a neighbouring organ when treating the left lung with a 6 MV beam (simulation)",
+    "lead": "Share of the tumour dose received by a neighbouring organ, by body age. The share depends on the tumour site, and the card shows the sites for which published sources are available (simulation)",
     "organ_label": "Organ",
     "organ_spine": "Spine",
     "organ_brain": "Brain",
