@@ -4,6 +4,8 @@
  * Loads and validates the project's JSON data files in the browser:
  *   data/datasets/index.json   (list of dataset ids)
  *   data/datasets/<id>.json    (one PDD dataset each)
+ *   data/dispersed/index.json  (list of dispersed-ratio set ids, optional)
+ *   data/dispersed/<id>.json   (one dispersed-ratio set each)
  *   data/references.json
  *   data/anthropometry.json
  *
@@ -14,11 +16,20 @@
  *   can translate them with js/i18n.js. No user-facing text lives here.
  * - Interpolation is done by LinearInterpolator (js/interpolation.js).
  *   There is no extrapolation: out-of-range depths return an error.
+ * - Dispersed-ratio sets (dose to a non-target organ as a percentage of the
+ *   target dose) are never mixed with PDD datasets and are never interpolated.
+ *   Phantom ages are the source studies' point ages, not the app's age
+ *   categories.
  */
 
 import { LinearInterpolator } from './interpolation.js';
 
 export const AGE_IDS = ['under-1', '1-5', '5-10', '10-15', 'adult'];
+
+// Phantom ages as published in the source studies (point ages, in display
+// order). Deliberately separate from AGE_IDS: they are not mapped to the
+// app's age categories.
+export const PHANTOM_AGES = ['newborn', '1', '5', '10', '15', 'adult'];
 
 const ACQUISITION = new Set(['text', 'table', 'text_or_table', 'graph', 'computed']);
 const POINT_STATUS = new Set(['documented', 'read_from_graph', 'computed', 'experimental']);
@@ -124,6 +135,54 @@ export function validateDataset(raw, expectedId) {
   if (raw.status === 'documented' && raw.points.some((p) => p.status !== 'documented')) {
     fail('dataset is marked documented but has non-documented points');
   }
+  return raw;
+}
+
+/**
+ * Validate one dispersed-ratio set (dose to a non-target organ as a
+ * percentage of the target dose). Mirrors scripts/validate-data.mjs.
+ *
+ * @returns {object} the set object itself, once it passes all checks
+ */
+export function validateDispersed(raw, expectedId) {
+  const fail = (detail) => {
+    throw new DataError('dispersed_invalid', { id: expectedId, detail });
+  };
+  if (!isObject(raw)) fail('not an object');
+  for (const key of ['id', 'name', 'type', 'radiation_type', 'model', 'target']) {
+    if (!isString(raw[key])) fail(`missing "${key}"`);
+  }
+  if (raw.id !== expectedId) fail(`id "${raw.id}" does not match the file name`);
+  if (raw.type !== 'dispersed_ratio') fail(`unsupported type "${raw.type}"`);
+  if (!isNumber(raw.energy_mv)) fail('energy_mv must be a number');
+  if (!POINT_STATUS.has(raw.status)) fail(`unknown dataset status "${raw.status}"`);
+  if (!Array.isArray(raw.points) || raw.points.length < 1) {
+    fail('at least one point is required');
+  }
+
+  const seenPairs = new Set();
+  raw.points.forEach((p, i) => {
+    if (!isObject(p)) fail(`point #${i} is not an object`);
+    if (!PHANTOM_AGES.includes(p.phantom_age)) {
+      fail(`point #${i}: unknown phantom_age "${p.phantom_age}"`);
+    }
+    if (!isString(p.organ)) fail(`point #${i}: organ must be a non-empty string`);
+    const pair = `${p.phantom_age}|${p.organ}`;
+    if (seenPairs.has(pair)) fail(`point #${i}: duplicate (phantom_age, organ) "${pair}"`);
+    seenPairs.add(pair);
+    if (!isNumber(p.ratio_percent) || p.ratio_percent < 0 || p.ratio_percent > 100) {
+      fail(`point #${i}: ratio_percent must be a number between 0 and 100`);
+    }
+    if (!ACQUISITION.has(p.acquisition)) fail(`point #${i}: unknown acquisition`);
+    if (!POINT_STATUS.has(p.status)) fail(`point #${i}: unknown status`);
+    if (p.acquisition === 'computed' && p.status !== 'computed') {
+      fail(`point #${i}: acquisition is "computed" but status is "${p.status}"`);
+    }
+    if (raw.status === 'documented' && p.status !== 'documented') {
+      fail(`point #${i}: dataset is "documented" but the point is "${p.status}"`);
+    }
+    if (!isString(p.reference_id)) fail(`point #${i}: missing reference_id`);
+  });
   return raw;
 }
 
@@ -237,6 +296,78 @@ export async function loadAll({ fetchJson = defaultFetchJson, base = 'data/' } =
   return { index, references, referencesById, anthropometry, datasets, problems };
 }
 
+/**
+ * Load the dispersed-ratio sets. This feature is optional: if its index
+ * cannot be loaded or is invalid, an empty result with a problem is returned
+ * (never a throw), so PDD simulation keeps working. A broken set, or a set
+ * with a missing or rejected reference, is skipped and reported in `problems`.
+ *
+ * @param {{ fetchJson?: (url: string) => Promise<any>, base?: string,
+ *           referencesById: Map<string, object> }} options
+ * @returns {Promise<{ index: string[], sets: object[], problems: object[] }>}
+ */
+export async function loadDispersed({
+  fetchJson = defaultFetchJson,
+  base = 'data/',
+  referencesById,
+} = {}) {
+  const indexFile = `${base}dispersed/index.json`;
+  let index;
+  try {
+    index = validateIndex(await load(fetchJson, indexFile));
+  } catch (error) {
+    const err =
+      error instanceof DataError
+        ? error
+        : new DataError('file_load_failed', { file: indexFile, detail: error.message });
+    return {
+      index: [],
+      sets: [],
+      problems: [{ level: 'error', file: indexFile, code: err.code, params: err.params }],
+    };
+  }
+
+  const sets = [];
+  const problems = [];
+
+  for (const id of index) {
+    const file = `${base}dispersed/${id}.json`;
+    try {
+      const set = validateDispersed(await load(fetchJson, file), id);
+
+      const points = set.points.map((p) => {
+        const reference = referencesById.get(p.reference_id);
+        if (!reference) {
+          throw new DataError('dispersed_reference_missing', {
+            id,
+            reference_id: p.reference_id,
+          });
+        }
+        const status = reference.verification.status;
+        if (REJECTED_REFERENCE.has(status)) {
+          throw new DataError('dispersed_reference_rejected', {
+            id,
+            reference_id: reference.id,
+            status,
+          });
+        }
+        return { ...p, reference };
+      });
+
+      const organs = [...new Set(points.map((p) => p.organ))];
+      sets.push({ ...set, points, organs });
+    } catch (error) {
+      const err =
+        error instanceof DataError
+          ? error
+          : new DataError('dispersed_load_failed', { id, detail: error.message });
+      problems.push({ level: 'error', file, code: err.code, params: err.params });
+    }
+  }
+
+  return { index, sets, problems };
+}
+
 /* ------------------------------------------------------------------ */
 /* Queries                                                             */
 /* ------------------------------------------------------------------ */
@@ -244,6 +375,18 @@ export async function loadAll({ fetchJson = defaultFetchJson, base = 'data/' } =
 /** @returns {object|null} the age category, or null if the id is unknown */
 export function getCategory(anthropometry, id) {
   return anthropometry.byId[id] ?? null;
+}
+
+/**
+ * Points of one organ in a dispersed-ratio set, in phantom-age order.
+ * No interpolation and no filling of missing ages.
+ *
+ * @returns {object[]} points (empty if the organ has none)
+ */
+export function getDispersedSeries(set, organ) {
+  return set.points
+    .filter((p) => p.organ === organ)
+    .sort((a, b) => PHANTOM_AGES.indexOf(a.phantom_age) - PHANTOM_AGES.indexOf(b.phantom_age));
 }
 
 /**
