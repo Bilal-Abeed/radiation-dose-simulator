@@ -2,13 +2,22 @@
  * js/app.js - application shell for the dose simulator.
  *
  * Covers: language (with switch buttons), data loading, hash navigation,
- * the "More" menu (phone/tablet), the collapsible side nav (desktop) and
- * the simulation page: dataset list, beam data, age group, depth and the
- * PDD result. Warnings, chart and source panel are added in the next steps.
+ * the "More" menu (phone/tablet), the collapsible side nav (desktop), the
+ * simulation page (dataset list, beam data, age group, depth and the PDD
+ * result) and the dispersed-dose card (organ chips, bar chart, table).
+ * Warnings, the PDD chart and the source panel are added in later steps.
  */
 
 import { setLanguage, DEFAULT_LANGUAGE, SUPPORTED_LANGUAGES } from './i18n.js';
-import { loadAll, getCategory, evaluate } from './data.js';
+import {
+  loadAll,
+  loadDispersed,
+  getDispersedSeries,
+  getCategory,
+  evaluate,
+  PHANTOM_AGES,
+} from './data.js';
+import { createDispersedChart } from './dispersed-chart.js';
 
 const PAGES = ['home', 'simulation', 'data', 'comparison', 'references', 'report'];
 const DEFAULT_PAGE = 'home';
@@ -40,6 +49,10 @@ export const state = {
   dataError: null,
   datasetId: null,
   categoryId: null,
+  /** The dispersed-dose set shown in the card (null until loaded). */
+  dispersed: null,
+  /** The organ selected in the dispersed-dose card. */
+  organ: 'spine',
 };
 
 /* ------------------------------------------------------------------ */
@@ -480,6 +493,166 @@ onLanguageChange(renderBeam);
 onLanguageChange(updateSimulation);
 
 /* ------------------------------------------------------------------ */
+/* Dispersed-dose card                                                 */
+/* ------------------------------------------------------------------ */
+
+/** data.js status -> status-badge modifier. */
+const STATUS_BADGE_CLASS = {
+  documented: 'status-badge--documented',
+  computed: 'status-badge--estimated',
+  read_from_graph: 'status-badge--estimated',
+  experimental: 'status-badge--danger',
+  unavailable: 'status-badge--neutral',
+};
+
+let dispersedChart = null;
+
+/** Build a status badge (the text label is always shown, not only the colour). */
+function createStatusBadge(status) {
+  const badge = document.createElement('span');
+  badge.className = `status-badge ${STATUS_BADGE_CLASS[status] ?? 'status-badge--neutral'}`;
+  badge.textContent = state.t(`status.${status}`);
+  return badge;
+}
+
+/** One table row: age, ratio, status badge, reference id. */
+function createDispersedRow(age, point) {
+  const row = document.createElement('tr');
+
+  const ageCell = document.createElement('td');
+  ageCell.textContent = state.t(`dispersed.age_${age}`);
+
+  const ratioCell = document.createElement('td');
+  ratioCell.className = 'num';
+  ratioCell.textContent = point ? String(point.ratio_percent) : EMPTY_VALUE;
+
+  const statusCell = document.createElement('td');
+  statusCell.append(createStatusBadge(point ? point.status : 'unavailable'));
+
+  const referenceCell = document.createElement('td');
+  referenceCell.className = 'ltr';
+  referenceCell.textContent = point ? point.reference_id : EMPTY_VALUE;
+
+  row.append(ageCell, ratioCell, statusCell, referenceCell);
+  return row;
+}
+
+/** Only the card shows a message when the data is missing; the page keeps working. */
+function showDispersedUnavailable() {
+  const card = document.querySelector('.sim-dispersed');
+  if (!card) return;
+  for (const element of card.querySelectorAll(
+    '.dataset-chips, .chart-box, .chart-legend, .table-scroll, .warning-list'
+  )) {
+    element.hidden = true;
+  }
+  const empty = document.getElementById('dispersed-empty');
+  if (empty) empty.hidden = false;
+}
+
+/**
+ * Draw the chart, the table and the notes for the selected organ.
+ * `rebuild` recreates the chart (needed after a language change because the
+ * axis titles and tooltip direction are fixed when the chart is created).
+ */
+function renderDispersed({ rebuild = false } = {}) {
+  if (!state.dispersed) return;
+
+  const series = getDispersedSeries(state.dispersed, state.organ);
+  const byAge = new Map(series.map((point) => [point.phantom_age, point]));
+
+  // Table: one row per phantom age; a missing age shows "unavailable", no number.
+  const tbody = document.getElementById('dispersed-rows');
+  if (tbody) {
+    tbody.replaceChildren(
+      ...PHANTOM_AGES.map((age) => createDispersedRow(age, byAge.get(age)))
+    );
+  }
+
+  // Chart: only the ages that have a value (no filling, no interpolation).
+  const canvas = document.getElementById('dispersed-canvas');
+  if (canvas) {
+    try {
+      if (rebuild && dispersedChart) {
+        dispersedChart.destroy();
+        dispersedChart = null;
+      }
+      if (!dispersedChart) {
+        dispersedChart = createDispersedChart(canvas, {
+          labels: {
+            xAxis: state.t('dispersed.axis_age'),
+            yAxis: state.t('dispersed.axis_ratio'),
+          },
+        });
+      }
+      dispersedChart.update({
+        points: series.map((point) => ({
+          label: state.t(`dispersed.age_${point.phantom_age}`),
+          value: point.ratio_percent,
+          status: point.status,
+          statusLabel: state.t(`status.${point.status}`),
+        })),
+      });
+    } catch (error) {
+      console.error('[app] Could not draw the dispersed-dose chart.', error);
+    }
+  }
+
+  // The "computed" legend item and note appear only if a point is computed.
+  const hasComputed = series.some((point) => point.status === 'computed');
+  const computedSwatch = document.querySelector('.sim-dispersed .chart-legend__swatch--computed');
+  if (computedSwatch) computedSwatch.closest('li').hidden = !hasComputed;
+  const computedNote = document.getElementById('dispersed-note-computed');
+  if (computedNote) computedNote.hidden = !hasComputed;
+}
+
+/** Wire the organ chips. */
+function initDispersedControls() {
+  const group = document.querySelector('.sim-dispersed .dataset-chips');
+  if (!group) return;
+  group.addEventListener('click', (event) => {
+    const chip = event.target.closest('.dataset-chip');
+    if (!chip || !chip.dataset.organ) return;
+    state.organ = chip.dataset.organ;
+    for (const other of group.querySelectorAll('.dataset-chip')) {
+      other.setAttribute('aria-pressed', String(other === chip));
+    }
+    renderDispersed();
+  });
+}
+
+/**
+ * Load the dispersed-dose data. The feature is optional: if it cannot be
+ * loaded, only the card shows a message and the rest of the page works.
+ */
+async function initDispersed() {
+  if (!state.data) {
+    showDispersedUnavailable();
+    return;
+  }
+  try {
+    const result = await loadDispersed({ referencesById: state.data.referencesById });
+    if (result.problems.length > 0) {
+      console.warn('[app] Some dispersed-dose sets were skipped:', result.problems);
+    }
+    state.dispersed = result.sets[0] ?? null;
+  } catch (error) {
+    console.error('[app] Could not load the dispersed-dose data.', error);
+    state.dispersed = null;
+  }
+
+  if (!state.dispersed) {
+    showDispersedUnavailable();
+    return;
+  }
+  initDispersedControls();
+  renderDispersed({ rebuild: true });
+}
+
+// Age labels, badges and chart axis titles are translated text: redraw.
+onLanguageChange(() => renderDispersed({ rebuild: true }));
+
+/* ------------------------------------------------------------------ */
 /* Start-up                                                            */
 /* ------------------------------------------------------------------ */
 
@@ -510,6 +683,9 @@ async function init() {
     state.dataError = error;
     console.error('[app] Could not load the data files.', error);
   }
+
+  // 4. Dispersed-dose card (optional; shows its own message if unavailable).
+  await initDispersed();
 }
 
 init();
