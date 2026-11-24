@@ -202,7 +202,7 @@
     "age_adult": "Adult",
     "axis_age": "Phantom age (years)",
     "axis_ratio": "Ratio to target dose (%)",
-    "legend_documented": "Documented: taken from the paper's text",
+    "legend_documented": "Documented: taken from the papers or the authors' published data tables",
     "legend_computed": "Computed from example doses in the paper",
     "note_western": "Figures from two published simulation studies using ORNL phantoms (references 10 and 11)",
     "note_computed": "Brain figures for ages 5, 10 and 15 are computed from example doses in the paper, not taken directly",
