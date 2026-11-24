@@ -542,7 +542,7 @@ function showDispersedUnavailable() {
   const card = document.querySelector('.sim-dispersed');
   if (!card) return;
   for (const element of card.querySelectorAll(
-    '.dataset-chips, .chart-box, .chart-legend, .table-scroll, .warning-list'
+    '#dispersed-organ-field, .chart-box, .chart-legend, .table-scroll, .warning-list'
   )) {
     element.hidden = true;
   }
@@ -557,6 +557,7 @@ function showDispersedUnavailable() {
  */
 function renderDispersed({ rebuild = false } = {}) {
   if (!state.dispersed) return;
+  populateOrganSelect();
 
   const series = getDispersedSeries(state.dispersed, state.organ);
   const byAge = new Map(series.map((point) => [point.phantom_age, point]));
@@ -606,17 +607,32 @@ function renderDispersed({ rebuild = false } = {}) {
   if (computedNote) computedNote.hidden = !hasComputed;
 }
 
-/** Wire the organ chips. */
+/** Fill the organ dropdown from the loaded set (a new organ in the data appears here by itself). */
+function populateOrganSelect() {
+  const select = document.getElementById('dispersed-organ');
+  if (!select || !state.dispersed) return;
+  const organs = state.dispersed.organs;
+  if (!organs || organs.length === 0) return;
+  if (!organs.includes(state.organ)) state.organ = organs[0];
+  select.replaceChildren(
+    ...organs.map((organ) => {
+      const option = document.createElement('option');
+      option.value = organ;
+      const key = `dispersed.organ_${organ}`;
+      const label = state.t(key);
+      option.textContent = label === key ? organ : label;
+      option.selected = organ === state.organ;
+      return option;
+    })
+  );
+}
+
+/** Wire the organ dropdown. */
 function initDispersedControls() {
-  const group = document.querySelector('.sim-dispersed .dataset-chips');
-  if (!group) return;
-  group.addEventListener('click', (event) => {
-    const chip = event.target.closest('.dataset-chip');
-    if (!chip || !chip.dataset.organ) return;
-    state.organ = chip.dataset.organ;
-    for (const other of group.querySelectorAll('.dataset-chip')) {
-      other.setAttribute('aria-pressed', String(other === chip));
-    }
+  const select = document.getElementById('dispersed-organ');
+  if (!select) return;
+  select.addEventListener('change', () => {
+    state.organ = select.value;
     renderDispersed();
   });
 }

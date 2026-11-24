@@ -158,9 +158,9 @@
         <section class="card sim-dispersed" aria-labelledby="dispersed-title">
           <h2 class="card__title" id="dispersed-title" data-i18n="dispersed.title"></h2>
           <p class="text-muted" data-i18n="dispersed.lead"></p>
-          <div class="dataset-chips" role="group" data-i18n-attr="aria-label:dispersed.organ_label">
-            <button type="button" class="dataset-chip" data-organ="spine" aria-pressed="true" data-i18n="dispersed.organ_spine"></button>
-            <button type="button" class="dataset-chip" data-organ="brain" aria-pressed="false" data-i18n="dispersed.organ_brain"></button>
+          <div class="field" id="dispersed-organ-field">
+            <label for="dispersed-organ" data-i18n="dispersed.organ_label"></label>
+            <select id="dispersed-organ"></select>
           </div>
           <div class="empty-state" id="dispersed-empty" hidden>
             <p class="empty-state__title" data-i18n="dispersed.load_failed"></p>
