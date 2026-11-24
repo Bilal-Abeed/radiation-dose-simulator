@@ -6,8 +6,8 @@
   "energy_mv": 6,
   "model": "محاكاة Monte Carlo (MCNP) على فانتومات رياضية ORNL",
   "target": "الرئة اليسرى",
-  "status": "computed",
-  "notes": "النسبة = جرعة العضو غير المستهدف ÷ جرعة الهدف × 100. محاكاة بفانتومات غربية وخطة علاج واحدة لكل الأعمار، وليست قياسات ولا بيانات ليبية ولا توصية سريرية. أعمار الفانتوم نقطية كما في المصدر وليست فئات التطبيق. أرقام المخ لأعمار 5 و10 و15 سنة محسوبة بقسمة جرعة المخ في مثال الورقة (54 Gy) على 54، وما عداها منقول من نص الورقة.",
+  "status": "documented",
+  "notes": "النسبة = جرعة العضو غير المستهدف ÷ جرعة الهدف × 100. محاكاة بفانتومات غربية وخطة علاج واحدة لكل الأعمار، وليست قياسات ولا توصية سريرية. أعمار الفانتوم نقطية كما في المصدر وليست فئات التطبيق. أرقام العمود الفقري وأرقام المخ لسنة وحديث الولادة من نص الورقتين، وبقية أرقام المخ (5 و10 و15 سنة والبالغ) من جداول بيانات المؤلفين على Figshare. رقم العمود الفقري للبالغ 35.19 من نص الورقة، وفي جدول Figshare 35.17.",
   "points": [
     { "phantom_age": "newborn", "organ": "spine", "ratio_percent": 78.2, "acquisition": "text", "status": "documented", "reference_id": "ref-10" },
     { "phantom_age": "1", "organ": "spine", "ratio_percent": 70, "acquisition": "text", "status": "documented", "reference_id": "ref-10" },
@@ -17,8 +17,9 @@
     { "phantom_age": "adult", "organ": "spine", "ratio_percent": 35.19, "acquisition": "text", "status": "documented", "reference_id": "ref-11" },
     { "phantom_age": "newborn", "organ": "brain", "ratio_percent": 65.6, "acquisition": "text", "status": "documented", "reference_id": "ref-10" },
     { "phantom_age": "1", "organ": "brain", "ratio_percent": 26.7, "acquisition": "text", "status": "documented", "reference_id": "ref-10" },
-    { "phantom_age": "5", "organ": "brain", "ratio_percent": 6.93, "acquisition": "computed", "status": "computed", "reference_id": "ref-10" },
-    { "phantom_age": "10", "organ": "brain", "ratio_percent": 3.48, "acquisition": "computed", "status": "computed", "reference_id": "ref-10" },
-    { "phantom_age": "15", "organ": "brain", "ratio_percent": 2.65, "acquisition": "computed", "status": "computed", "reference_id": "ref-10" }
+    { "phantom_age": "5", "organ": "brain", "ratio_percent": 6.93, "acquisition": "table", "status": "documented", "reference_id": "ref-10" },
+    { "phantom_age": "10", "organ": "brain", "ratio_percent": 3.48, "acquisition": "table", "status": "documented", "reference_id": "ref-10" },
+    { "phantom_age": "15", "organ": "brain", "ratio_percent": 2.65, "acquisition": "table", "status": "documented", "reference_id": "ref-10" },
+    { "phantom_age": "adult", "organ": "brain", "ratio_percent": 3.07, "acquisition": "table", "status": "documented", "reference_id": "ref-11" }
   ]
 }
