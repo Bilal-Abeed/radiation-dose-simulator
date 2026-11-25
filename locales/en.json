@@ -190,6 +190,7 @@
     "organ_label": "Organ",
     "organ_spine": "Spine",
     "organ_brain": "Brain",
+    "organ_right_lung": "Right lung",
     "col_age": "Phantom age",
     "col_ratio": "Ratio %",
     "col_status": "Status",
