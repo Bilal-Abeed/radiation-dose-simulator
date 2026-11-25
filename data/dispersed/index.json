@@ -1,4 +1,4 @@
 {
   "version": 1,
-  "datasets": ["left-lung-6mv-ornl", "colon-6mv-ornl", "liver-6mv-ornl"]
+  "datasets": ["left-lung-6mv-ornl", "colon-6mv-ornl", "liver-6mv-ornl", "brain-6mv-ornl"]
 }

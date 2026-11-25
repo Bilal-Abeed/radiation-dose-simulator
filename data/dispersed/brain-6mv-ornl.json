@@ -1,0 +1,31 @@
+{
+  "id": "brain-6mv-ornl",
+  "name": "الجرعة المتشتتة: علاج المخ، 6 MV (فانتومات ORNL)",
+  "type": "dispersed_ratio",
+  "radiation_type": "photon",
+  "energy_mv": 6,
+  "model": "محاكاة Monte Carlo (MCNP) على فانتومات رياضية ORNL",
+  "target": "المخ",
+  "status": "documented",
+  "notes": "النسبة = جرعة العضو غير المستهدف ÷ جرعة الهدف × 100. هدف الإشعاع هو المخ، فلا يظهر المخ عضواً في هذه المجموعة. محاكاة بفانتومات غربية وخطة علاج واحدة لكل الأعمار، وليست قياسات ولا توصية سريرية. أعمار الفانتوم نقطية كما في المصدر وليست فئات التطبيق. أرقام الأطفال والبالغ من جداول بيانات المؤلفين على Figshare.",
+  "points": [
+    { "phantom_age": "newborn", "organ": "spine", "ratio_percent": 57.96, "acquisition": "table", "status": "documented", "reference_id": "ref-10" },
+    { "phantom_age": "1", "organ": "spine", "ratio_percent": 41.2, "acquisition": "table", "status": "documented", "reference_id": "ref-10" },
+    { "phantom_age": "5", "organ": "spine", "ratio_percent": 28.81, "acquisition": "table", "status": "documented", "reference_id": "ref-10" },
+    { "phantom_age": "10", "organ": "spine", "ratio_percent": 23.94, "acquisition": "table", "status": "documented", "reference_id": "ref-10" },
+    { "phantom_age": "15", "organ": "spine", "ratio_percent": 18.69, "acquisition": "table", "status": "documented", "reference_id": "ref-10" },
+    { "phantom_age": "adult", "organ": "spine", "ratio_percent": 18.79, "acquisition": "table", "status": "documented", "reference_id": "ref-11" },
+    { "phantom_age": "newborn", "organ": "left_lung", "ratio_percent": 76.26, "acquisition": "table", "status": "documented", "reference_id": "ref-10" },
+    { "phantom_age": "1", "organ": "left_lung", "ratio_percent": 36.82, "acquisition": "table", "status": "documented", "reference_id": "ref-10" },
+    { "phantom_age": "5", "organ": "left_lung", "ratio_percent": 10.0, "acquisition": "table", "status": "documented", "reference_id": "ref-10" },
+    { "phantom_age": "10", "organ": "left_lung", "ratio_percent": 4.61, "acquisition": "table", "status": "documented", "reference_id": "ref-10" },
+    { "phantom_age": "15", "organ": "left_lung", "ratio_percent": 2.92, "acquisition": "table", "status": "documented", "reference_id": "ref-10" },
+    { "phantom_age": "adult", "organ": "left_lung", "ratio_percent": 3.46, "acquisition": "table", "status": "documented", "reference_id": "ref-11" },
+    { "phantom_age": "newborn", "organ": "right_lung", "ratio_percent": 77.46, "acquisition": "table", "status": "documented", "reference_id": "ref-10" },
+    { "phantom_age": "1", "organ": "right_lung", "ratio_percent": 33.94, "acquisition": "table", "status": "documented", "reference_id": "ref-10" },
+    { "phantom_age": "5", "organ": "right_lung", "ratio_percent": 9.53, "acquisition": "table", "status": "documented", "reference_id": "ref-10" },
+    { "phantom_age": "10", "organ": "right_lung", "ratio_percent": 4.51, "acquisition": "table", "status": "documented", "reference_id": "ref-10" },
+    { "phantom_age": "15", "organ": "right_lung", "ratio_percent": 2.92, "acquisition": "table", "status": "documented", "reference_id": "ref-10" },
+    { "phantom_age": "adult", "organ": "right_lung", "ratio_percent": 3.41, "acquisition": "table", "status": "documented", "reference_id": "ref-11" }
+  ]
+}
