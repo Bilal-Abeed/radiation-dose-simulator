@@ -138,7 +138,25 @@
       "url": "https://doi.org/10.1371/journal.pone.0174836",
       "verification": {
         "status": "read_fully",
-        "note": "قُرئ النص الكامل (22 نوفمبر 2026). محاكاة حزمة 6 MV على فانتوم ORNL لبالغ ذكر، بالطريقة نفسها المستعملة في ref-10. المعتمد للبالغ ما في النص فقط (العمود الفقري 35.19% من جرعة الهدف عند علاج الرئة اليسرى)؛ أرقام المخ للبالغ في رسم فقط فلا تُعتمد."
+        "note": "قُرئ النص الكامل (22 نوفمبر 2026). محاكاة حزمة 6 MV على فانتوم ORNL لبالغ ذكر، بالطريقة نفسها المستعملة في ref-10. المعتمد للبالغ ما في النص فقط (العمود الفقري 35.19% من جرعة الهدف عند علاج الرئة اليسرى)؛ أرقام بقية الأعضاء والمواضع للبالغ من ملفات المؤلفين على Figshare (ref-13)."
+      }
+    },
+    {
+      "id": "ref-12",
+      "citation": "ملفات بيانات منشورة مع الورقة: Shahmohammadi Beni M, Krstic D, Nikezic D, Yu KN. A comparative study on dispersed doses during photon and proton radiation therapy in pediatric applications. PLoS One. 2021;16(3):e0248300. مجموعة بيانات على Figshare: https://figshare.com/articles/dataset/A_comparative_study_on_dispersed_doses_during_photon_and_proton_radiation_therapy_in_pediatric_applications/13513548",
+      "url": "https://figshare.com/articles/dataset/A_comparative_study_on_dispersed_doses_during_photon_and_proton_radiation_therapy_in_pediatric_applications/13513548",
+      "verification": {
+        "status": "read_fully",
+        "note": "الرابط من قسم Data Availability في الورقة (ref-10). قُرئت ملفات المؤلفين (.opj) التي رفعها بلال في 25 نوفمبر 2026 (أعمدة الأطفال لكل موضع وعضو)، وطابقت أرقامها نص الورقة حيث وُجد (العمود الفقري، والمخ لسنة وحديث الولادة). DOI المجموعة وترخيصها وسنة نشرها غير متحقق منها."
+      }
+    },
+    {
+      "id": "ref-13",
+      "citation": "ملفات بيانات منشورة مع الورقة: Shahmohammadi Beni M, Ng CYP, Krstic D, Nikezic D, Yu KN. Conversion coefficients for determination of dispersed photon dose during radiotherapy: NRUrad input code for MCNP. PLoS One. 2017;12(3):e0174836. مجموعة بيانات على Figshare: https://figshare.com/articles/Conversion_Coefficients_for_Determination_of_Dispersed_Photon_Dose_during_Radiotherapy_NRUrad_Input_Code_for_MCNP/4479860",
+      "url": "https://figshare.com/articles/Conversion_Coefficients_for_Determination_of_Dispersed_Photon_Dose_during_Radiotherapy_NRUrad_Input_Code_for_MCNP/4479860",
+      "verification": {
+        "status": "read_fully",
+        "note": "الرابط من قسم Data Availability في الورقة (ref-11). قُرئ ملف المؤلفين (Figure_9_to_12.opj) الذي رفعه بلال في 25 نوفمبر 2026 (قيم البالغ لكل موضع وعضو). أرقامه تختلف عن نص الورقة بنحو 0.02 إلى 0.07 نقطة مئوية حيث وُجد الرقمان، ويُفضَّل رقم النص عند وجوده. DOI المجموعة وترخيصها وسنة نشرها غير متحقق منها."
       }
     }
   ]

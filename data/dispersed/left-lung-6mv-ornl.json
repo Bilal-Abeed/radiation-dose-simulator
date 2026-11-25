@@ -79,7 +79,7 @@
       "ratio_percent": 6.93,
       "acquisition": "table",
       "status": "documented",
-      "reference_id": "ref-10"
+      "reference_id": "ref-12"
     },
     {
       "phantom_age": "10",
@@ -87,7 +87,7 @@
       "ratio_percent": 3.48,
       "acquisition": "table",
       "status": "documented",
-      "reference_id": "ref-10"
+      "reference_id": "ref-12"
     },
     {
       "phantom_age": "15",
@@ -95,7 +95,7 @@
       "ratio_percent": 2.65,
       "acquisition": "table",
       "status": "documented",
-      "reference_id": "ref-10"
+      "reference_id": "ref-12"
     },
     {
       "phantom_age": "adult",
@@ -103,7 +103,7 @@
       "ratio_percent": 3.07,
       "acquisition": "table",
       "status": "documented",
-      "reference_id": "ref-11"
+      "reference_id": "ref-13"
     },
     {
       "phantom_age": "newborn",
@@ -111,7 +111,7 @@
       "ratio_percent": 90.2,
       "acquisition": "table",
       "status": "documented",
-      "reference_id": "ref-10"
+      "reference_id": "ref-12"
     },
     {
       "phantom_age": "1",
@@ -119,7 +119,7 @@
       "ratio_percent": 84.56,
       "acquisition": "table",
       "status": "documented",
-      "reference_id": "ref-10"
+      "reference_id": "ref-12"
     },
     {
       "phantom_age": "5",
@@ -127,7 +127,7 @@
       "ratio_percent": 81.07,
       "acquisition": "table",
       "status": "documented",
-      "reference_id": "ref-10"
+      "reference_id": "ref-12"
     },
     {
       "phantom_age": "10",
@@ -135,7 +135,7 @@
       "ratio_percent": 76.91,
       "acquisition": "table",
       "status": "documented",
-      "reference_id": "ref-10"
+      "reference_id": "ref-12"
     },
     {
       "phantom_age": "15",
@@ -143,7 +143,7 @@
       "ratio_percent": 69.32,
       "acquisition": "table",
       "status": "documented",
-      "reference_id": "ref-10"
+      "reference_id": "ref-12"
     },
     {
       "phantom_age": "adult",
