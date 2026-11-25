@@ -49,6 +49,8 @@ export const state = {
   dataError: null,
   datasetId: null,
   categoryId: null,
+  /** All loaded dispersed-dose sets (one per tumour site). */
+  dispersedSets: [],
   /** The dispersed-dose set shown in the card (null until loaded). */
   dispersed: null,
   /** The organ selected in the dispersed-dose card. */
@@ -505,6 +507,9 @@ const STATUS_BADGE_CLASS = {
   unavailable: 'status-badge--neutral',
 };
 
+/** The site shown first in the dispersed-dose card. */
+const DEFAULT_SITE_ID = 'left-lung-6mv-ornl';
+
 let dispersedChart = null;
 
 /** Build a status badge (the text label is always shown, not only the colour). */
@@ -542,7 +547,7 @@ function showDispersedUnavailable() {
   const card = document.querySelector('.sim-dispersed');
   if (!card) return;
   for (const element of card.querySelectorAll(
-    '#dispersed-organ-field, .chart-box, .chart-legend, .table-scroll, .warning-list'
+    '#dispersed-site-field, #dispersed-organ-field, .chart-box, .chart-legend, .table-scroll, .warning-list'
   )) {
     element.hidden = true;
   }
@@ -557,6 +562,7 @@ function showDispersedUnavailable() {
  */
 function renderDispersed({ rebuild = false } = {}) {
   if (!state.dispersed) return;
+  populateSiteSelect();
   populateOrganSelect();
 
   const series = getDispersedSeries(state.dispersed, state.organ);
@@ -607,6 +613,28 @@ function renderDispersed({ rebuild = false } = {}) {
   if (computedNote) computedNote.hidden = !hasComputed;
 }
 
+/** i18n key suffix of a site, taken from the dataset id ("left-lung-6mv-ornl" -> "left_lung"). */
+function siteKey(set) {
+  return set.id.replace(/-\d+mv-.*$/, '').replace(/-/g, '_');
+}
+
+/** Fill the tumour-site dropdown from the loaded sets (a new data file appears here by itself). */
+function populateSiteSelect() {
+  const select = document.getElementById('dispersed-site');
+  if (!select || state.dispersedSets.length === 0) return;
+  select.replaceChildren(
+    ...state.dispersedSets.map((set) => {
+      const option = document.createElement('option');
+      option.value = set.id;
+      const key = `dispersed.site_${siteKey(set)}`;
+      const label = state.t(key);
+      option.textContent = label === key ? set.id : label;
+      option.selected = set.id === state.dispersed.id;
+      return option;
+    })
+  );
+}
+
 /** Fill the organ dropdown from the loaded set (a new organ in the data appears here by itself). */
 function populateOrganSelect() {
   const select = document.getElementById('dispersed-organ');
@@ -627,8 +655,17 @@ function populateOrganSelect() {
   );
 }
 
-/** Wire the organ dropdown. */
+/** Wire the tumour-site and organ dropdowns. */
 function initDispersedControls() {
+  const siteSelect = document.getElementById('dispersed-site');
+  if (siteSelect) {
+    siteSelect.addEventListener('change', () => {
+      const set = state.dispersedSets.find((item) => item.id === siteSelect.value);
+      if (!set) return;
+      state.dispersed = set;
+      renderDispersed();
+    });
+  }
   const select = document.getElementById('dispersed-organ');
   if (!select) return;
   select.addEventListener('change', () => {
@@ -651,7 +688,9 @@ async function initDispersed() {
     if (result.problems.length > 0) {
       console.warn('[app] Some dispersed-dose sets were skipped:', result.problems);
     }
-    state.dispersed = result.sets[0] ?? null;
+    state.dispersedSets = result.sets;
+    state.dispersed =
+      result.sets.find((set) => set.id === DEFAULT_SITE_ID) ?? result.sets[0] ?? null;
   } catch (error) {
     console.error('[app] Could not load the dispersed-dose data.', error);
     state.dispersed = null;
