@@ -392,6 +392,50 @@ function describeEvaluateError(error) {
 }
 
 /**
+ * evaluate() warning code -> message key under "warnings." and note tone.
+ * Codes without a message key (approximate_interpolation, reference_caution)
+ * are skipped on purpose.
+ */
+const WARNING_NOTES = {
+  beyond_chest: { key: 'exceeds_thickness', tone: 'estimated' },
+  chest_unavailable: { key: 'adult_no_range', tone: '' },
+  few_points: { key: 'few_points', tone: 'estimated' },
+  estimated_points: { key: 'read_from_graph', tone: 'estimated' },
+  experimental: { key: 'experimental', tone: 'danger' },
+};
+
+/** Fill #warning-list from the warnings returned by evaluate(). */
+function renderWarnings(warnings) {
+  const list = document.getElementById('warning-list');
+  if (!list) return;
+  list.replaceChildren();
+  for (const warning of warnings || []) {
+    const note = WARNING_NOTES[warning.code];
+    if (!note) continue;
+    const item = document.createElement('li');
+    item.className = note.tone ? `warning-note warning-note--${note.tone}` : 'warning-note';
+    const title = document.createElement('span');
+    title.className = 'warning-note__title';
+    title.textContent = state.t(`warnings.${note.key}_title`);
+    const body = document.createElement('div');
+    body.append(title, state.t(`warnings.${note.key}`, warning.params));
+    item.append(body);
+    list.append(item);
+  }
+}
+
+/** Show the initial hint until age, dataset and depth are all given. */
+function updateInitialState() {
+  const element = document.getElementById('initial-state');
+  if (!element) return;
+  const input = document.getElementById('depth-input');
+  const complete = Boolean(
+    state.datasetId && state.categoryId && input && input.value.trim() !== ''
+  );
+  element.hidden = complete;
+}
+
+/**
  * Read the three inputs, compute the PDD and show it. Nothing is guessed:
  * with a missing input the result stays empty; a depth outside the dataset
  * range shows an error and no number.
@@ -399,6 +443,8 @@ function describeEvaluateError(error) {
 function updateSimulation() {
   setDepthError('');
   showNoResult();
+  renderWarnings([]);
+  updateInitialState();
 
   const input = document.getElementById('depth-input');
   if (!input || !state.data) return;
@@ -433,6 +479,7 @@ function updateSimulation() {
     return;
   }
 
+  renderWarnings(result.warnings);
   const label = document.querySelector('.sim-result .result-tile__label');
   if (label) label.textContent = state.t('result.label', { depth: result.depth });
   setText(
