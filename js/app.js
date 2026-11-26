@@ -424,6 +424,70 @@ function renderWarnings(warnings) {
   }
 }
 
+/** Badge tone for a data status (same mapping as the dispersed table). */
+const STATUS_TONES = {
+  documented: 'documented',
+  computed: 'estimated',
+  read_from_graph: 'estimated',
+  experimental: 'danger',
+};
+
+/** "min–max unit", or "not available" when the category has no range. */
+function formatRange(min, max, unit) {
+  if (min === null || min === undefined || max === null || max === undefined) {
+    return state.t('status.unavailable');
+  }
+  return `${LRM}${min}\u2013${max} ${unit}${LRM}`;
+}
+
+/**
+ * Fill the source panel (#source-*) and the depth range hint from the
+ * selected dataset and age category. Nothing is guessed: no selection
+ * shows the empty value, and an adult has no thickness or weight range.
+ */
+function renderSource() {
+  const dataset = getSelectedDataset();
+  const category = state.data && state.categoryId
+    ? getCategory(state.data.anthropometry, state.categoryId)
+    : null;
+
+  setText('source-dataset', dataset ? dataset.name : EMPTY_VALUE);
+  setText(
+    'source-reference',
+    dataset ? (dataset.reference?.citation || dataset.reference_id) : EMPTY_VALUE
+  );
+
+  const statusCell = document.getElementById('source-status');
+  if (statusCell) {
+    if (dataset) {
+      const badge = document.createElement('span');
+      badge.className = `status-badge status-badge--${STATUS_TONES[dataset.status] || 'neutral'}`;
+      badge.textContent = state.t(`status.${dataset.status}`);
+      statusCell.replaceChildren(badge);
+    } else {
+      statusCell.textContent = EMPTY_VALUE;
+    }
+  }
+
+  if (category) {
+    setText('source-thickness', formatRange(category.ap_min_cm, category.ap_max_cm, state.t('source.unit_cm')));
+    setText('source-weight', formatRange(category.weight_min_kg, category.weight_max_kg, state.t('source.unit_kg')));
+  } else {
+    setText('source-thickness', EMPTY_VALUE);
+    setText('source-weight', EMPTY_VALUE);
+  }
+
+  setText(
+    'depth-range-hint',
+    dataset
+      ? state.t('inputs.depth_range_hint', {
+          min: dataset.interpolator.minX,
+          max: dataset.interpolator.maxX,
+        })
+      : ''
+  );
+}
+
 /** Show the initial hint until age, dataset and depth are all given. */
 function updateInitialState() {
   const element = document.getElementById('initial-state');
@@ -445,6 +509,7 @@ function updateSimulation() {
   showNoResult();
   renderWarnings([]);
   updateInitialState();
+  renderSource();
 
   const input = document.getElementById('depth-input');
   if (!input || !state.data) return;
