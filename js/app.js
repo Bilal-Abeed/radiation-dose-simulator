@@ -18,6 +18,7 @@ import {
   PHANTOM_AGES,
 } from './data.js';
 import { createDispersedChart } from './dispersed-chart.js';
+import { createPddChart } from './pdd-chart.js';
 
 const PAGES = ['home', 'simulation', 'data', 'comparison', 'references', 'report'];
 const DEFAULT_PAGE = 'home';
@@ -488,6 +489,43 @@ function renderSource() {
   );
 }
 
+let pddChart = null;
+
+/**
+ * Draw the PDD curve of the selected dataset. With no dataset the chart is
+ * destroyed and the empty state is shown. The chart is rebuilt on language
+ * change because its axis titles are set when it is created.
+ */
+function renderChart({ rebuild = false } = {}) {
+  const dataset = getSelectedDataset();
+  const canvas = document.getElementById('pdd-canvas');
+  const empty = document.getElementById('chart-empty');
+  if (!canvas) return;
+
+  if (empty) empty.hidden = Boolean(dataset);
+
+  if (!dataset) {
+    if (pddChart) {
+      pddChart.destroy();
+      pddChart = null;
+    }
+    return;
+  }
+
+  if (pddChart && rebuild) {
+    pddChart.destroy();
+    pddChart = null;
+  }
+  if (!pddChart) {
+    pddChart = createPddChart(canvas, {
+      labels: { xAxis: state.t('chart.x_axis'), yAxis: state.t('chart.y_axis') },
+    });
+  }
+  pddChart.update({ datasets: [dataset] });
+}
+
+onLanguageChange(() => renderChart({ rebuild: true }));
+
 /** Show the initial hint until age, dataset and depth are all given. */
 function updateInitialState() {
   const element = document.getElementById('initial-state');
@@ -510,6 +548,7 @@ function updateSimulation() {
   renderWarnings([]);
   updateInitialState();
   renderSource();
+  renderChart();
 
   const input = document.getElementById('depth-input');
   if (!input || !state.data) return;
