@@ -873,6 +873,41 @@ onLanguageChange(() => renderDispersed({ rebuild: true }));
 /* Start-up                                                            */
 /* ------------------------------------------------------------------ */
 
+/** Show or refresh the data message inside the inputs card. */
+function renderDataStatus() {
+  const box = document.getElementById('data-status');
+  const title = document.getElementById('data-status-title');
+  const text = document.getElementById('data-status-text');
+  if (!box || !title || !text) return;
+  const status = state.dataStatus;
+  if (!status) {
+    box.hidden = true;
+    return;
+  }
+  title.hidden = !status.title;
+  title.textContent = status.title ? state.t(status.title) : '';
+  text.textContent = state.t(status.text);
+  box.hidden = false;
+}
+
+/**
+ * Remember which message to show (as keys, so it follows the language),
+ * and disable the inputs that cannot work without data.
+ */
+function showDataStatus(status, disableAll) {
+  state.dataStatus = status;
+  renderDataStatus();
+  const select = document.getElementById('dataset-select');
+  if (select) select.disabled = true;
+  if (disableAll) {
+    const depth = document.getElementById('depth-input');
+    if (depth) depth.disabled = true;
+    document.querySelectorAll('#age-pills button').forEach((button) => {
+      button.disabled = true;
+    });
+  }
+}
+
 async function init() {
   // 1. Language first (the saved choice, else Arabic), so every later
   //    piece of text can use state.t.
@@ -888,7 +923,8 @@ async function init() {
   initMoreMenu();
   initSideNav();
   initSimulationInputs();
-
+  onLanguageChange(renderDataStatus);
+  // 3. Data. A failure shows a message inside the inputs card.
   // 3. Data. The loading and error screens are added with the simulation page.
   try {
     state.data = await loadAll();
@@ -896,9 +932,13 @@ async function init() {
       console.warn('[app] Some datasets were skipped:', state.data.problems);
     }
     populateDatasets();
+    if (state.data.datasets.length === 0) {
+      showDataStatus({ title: 'states.no_data_title', text: 'states.no_data_text' }, false);
+    }
   } catch (error) {
     state.dataError = error;
     console.error('[app] Could not load the data files.', error);
+    showDataStatus({ text: 'errors.data_load_failed' }, true);
   }
 
   // 4. Dispersed-dose card (optional; shows its own message if unavailable).
