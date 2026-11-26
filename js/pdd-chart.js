@@ -91,6 +91,26 @@ const overlayPlugin = {
       ctx.arc(px, py, 6, 0, Math.PI * 2);
       ctx.fill();
       ctx.stroke();
+
+      // Value label beside the dot, on the side that has room.
+      const label = pdd.toFixed(2) + '%';
+      ctx.font = '500 13px ' + opts.colors.font;
+      ctx.textBaseline = 'middle';
+      const padX = 6;
+      const boxW = ctx.measureText(label).width + padX * 2;
+      const boxH = 22;
+      const onLeft = px > (chartArea.left + chartArea.right) / 2;
+      let bx = onLeft ? px - 12 - boxW : px + 12;
+      bx = Math.max(chartArea.left, Math.min(bx, chartArea.right - boxW));
+      const by = Math.max(chartArea.top, Math.min(py - boxH / 2, chartArea.bottom - boxH));
+      ctx.fillStyle = opts.colors.surface;
+      ctx.strokeStyle = opts.colors.marker;
+      ctx.lineWidth = 1;
+      ctx.fillRect(bx, by, boxW, boxH);
+      ctx.strokeRect(bx, by, boxW, boxH);
+      ctx.fillStyle = opts.colors.marker;
+      ctx.textAlign = 'left';
+      ctx.fillText(label, bx + padX, by + boxH / 2);
     }
     ctx.restore();
   },
