@@ -490,6 +490,7 @@ function renderSource() {
 }
 
 let pddChart = null;
+let chartMarker = null;
 
 /**
  * Draw the PDD curve of the selected dataset. With no dataset the chart is
@@ -521,7 +522,14 @@ function renderChart({ rebuild = false } = {}) {
       labels: { xAxis: state.t('chart.x_axis'), yAxis: state.t('chart.y_axis') },
     });
   }
-  pddChart.update({ datasets: [dataset] });
+  const category = state.categoryId
+    ? getCategory(state.data.anthropometry, state.categoryId)
+    : null;
+  const range =
+    category && category.ap_min_cm != null && category.ap_max_cm != null
+      ? { min: category.ap_min_cm, max: category.ap_max_cm }
+      : null;
+  pddChart.update({ datasets: [dataset], range, marker: chartMarker });
 }
 
 onLanguageChange(() => renderChart({ rebuild: true }));
@@ -548,6 +556,7 @@ function updateSimulation() {
   renderWarnings([]);
   updateInitialState();
   renderSource();
+  chartMarker = null;
   renderChart();
 
   const input = document.getElementById('depth-input');
@@ -584,6 +593,8 @@ function updateSimulation() {
   }
 
   renderWarnings(result.warnings);
+  chartMarker = { depth: result.depth, pdd: result.pdd };
+  renderChart();
   const label = document.querySelector('.sim-result .result-tile__label');
   if (label) label.textContent = state.t('result.label', { depth: result.depth });
   setText(
