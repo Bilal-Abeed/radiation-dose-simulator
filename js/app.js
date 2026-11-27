@@ -851,6 +851,7 @@ async function initDispersed() {
       console.warn('[app] Some dispersed-dose sets were skipped:', result.problems);
     }
     state.dispersedSets = result.sets;
+    renderData();
     state.dispersed =
       result.sets.find((set) => set.id === DEFAULT_SITE_ID) ?? result.sets[0] ?? null;
   } catch (error) {
@@ -973,6 +974,7 @@ function renderReferences() {
   }
 }
 onLanguageChange(renderReferences);
+onLanguageChange(renderData);
 
 async function init() {
   // 1. Language first (the saved choice, else Arabic), so every later
@@ -999,6 +1001,7 @@ async function init() {
     }
     populateDatasets();
     renderReferences();
+    renderData();
     if (state.data.datasets.length === 0) {
       showDataStatus({ title: 'states.no_data_title', text: 'states.no_data_text' }, false);
     }
@@ -1007,6 +1010,7 @@ async function init() {
     console.error('[app] Could not load the data files.', error);
     showDataStatus({ text: 'errors.data_load_failed' }, true);
     renderReferences();
+    renderData();
   }
 
   // 4. Dispersed-dose card (optional; shows its own message if unavailable).
@@ -1014,5 +1018,154 @@ async function init() {
 }
 
 init();
+
+// ---- Data page (datasets and dispersed-dose sources) ----
+function dataEl(tag, className, text) {
+  const el = document.createElement(tag);
+  if (className) el.className = className;
+  if (text !== undefined && text !== null) el.textContent = text;
+  return el;
+}
+
+function dataTone(status) {
+  if (status === 'documented') return 'documented';
+  if (status === 'computed' || status === 'read_from_graph') return 'estimated';
+  if (status === 'experimental') return 'danger';
+  return 'neutral';
+}
+
+function dataBadge(status) {
+  return dataEl('span', 'status-badge status-badge--' + dataTone(status), state.t('status.' + status));
+}
+
+function dataMethodLabel(acquisition) {
+  const known = ['text', 'table', 'text_or_table', 'graph', 'computed'];
+  return known.includes(acquisition) ? state.t('data.method_' + acquisition) : String(acquisition);
+}
+
+function dataInfoRow(label, value, isLtr) {
+  const row = dataEl('div', 'info-row');
+  row.append(dataEl('dt', 'info-row__label', label));
+  const dd = dataEl('dd', 'info-row__value');
+  const span = dataEl('span', isLtr ? 'ltr' : '', String(value));
+  if (!isLtr) span.dir = 'auto';
+  dd.append(span);
+  row.append(dd);
+  return row;
+}
+
+function buildDatasetCard(ds) {
+  const t = state.t;
+  const card = dataEl('article', 'card stack');
+  card.append(dataEl('h3', 'card__title', ds.name));
+  const badgeLine = dataEl('p');
+  badgeLine.append(dataBadge(ds.status));
+  card.append(badgeLine);
+
+  const list = dataEl('dl', 'info-list');
+  list.append(dataInfoRow(t('beam.radiation_type'), ds.radiation_type === 'photon' ? t('beam.photon') : t('beam.unknown')));
+  list.append(dataInfoRow(t('beam.energy'), ds.energy_mv + ' MV', true));
+  list.append(dataInfoRow(t('beam.field_size'), String(ds.field_size_cm).replace(/x/i, '\u00d7') + ' cm', true));
+  list.append(dataInfoRow(t('beam.ssd'), ds.ssd_cm + ' cm', true));
+  list.append(dataInfoRow(t('beam.device'), ds.device || '\u2014'));
+  list.append(dataInfoRow(t('beam.institution'), ds.institution || '\u2014'));
+  const citation = ds.reference && ds.reference.citation ? ds.reference.citation : ds.reference_id;
+  list.append(dataInfoRow(t('source.reference'), citation));
+  card.append(list);
+
+  if (ds.points.length < 4) {
+    const warnings = dataEl('ul', 'warning-list');
+    const note = dataEl('li', 'warning-note warning-note--estimated');
+    const body = dataEl('div');
+    body.append(dataEl('span', 'warning-note__title', t('warnings.few_points_title')));
+    body.append(dataEl('span', '', t('warnings.few_points', { count: ds.points.length })));
+    note.append(body);
+    warnings.append(note);
+    card.append(warnings);
+  }
+
+  const wrap = dataEl('div', 'table-scroll');
+  const table = dataEl('table');
+  table.append(dataEl('caption', 'sr-only', t('data.points_caption')));
+  const headRow = dataEl('tr');
+  ['data.col_depth', 'data.col_pdd', 'data.col_method', 'data.col_status'].forEach(function (key) {
+    const th = dataEl('th', '', t(key));
+    th.scope = 'col';
+    headRow.append(th);
+  });
+  const thead = dataEl('thead');
+  thead.append(headRow);
+  table.append(thead);
+  const tbody = dataEl('tbody');
+  ds.points.forEach(function (p) {
+    const tr = dataEl('tr');
+    tr.append(dataEl('td', 'num', String(p.depth_cm)));
+    tr.append(dataEl('td', 'num', String(p.pdd_percent)));
+    tr.append(dataEl('td', '', dataMethodLabel(p.acquisition)));
+    const td = dataEl('td');
+    td.append(dataBadge(p.status));
+    tr.append(td);
+    tbody.append(tr);
+  });
+  table.append(tbody);
+  wrap.append(table);
+  card.append(wrap);
+  return card;
+}
+
+function buildSiteCard(set) {
+  const t = state.t;
+  const card = dataEl('article', 'card stack col-4');
+  const siteId = String(set.id).replace(/-6mv.*$/, '').replace(/-/g, '_');
+  card.append(dataEl('h3', 'card__title', t('dispersed.site_' + siteId)));
+  const badgeLine = dataEl('p');
+  badgeLine.append(dataBadge(set.status));
+  card.append(badgeLine);
+  const refs = [];
+  set.points.forEach(function (p) {
+    if (!refs.includes(p.reference_id)) refs.push(p.reference_id);
+  });
+  const list = dataEl('dl', 'info-list');
+  list.append(dataInfoRow(t('data.points_count'), set.points.length, true));
+  list.append(dataInfoRow(t('data.refs_label'), refs.join(', '), true));
+  card.append(list);
+  return card;
+}
+
+function renderData() {
+  const section = document.getElementById('page-data');
+  if (!section || !state.t) return;
+  const status = document.getElementById('data-page-status');
+  const statusText = document.getElementById('data-page-status-text');
+  const pddHeading = document.getElementById('data-pdd-heading');
+  const pddList = document.getElementById('data-pdd-list');
+  const siteHeading = document.getElementById('data-dispersed-heading');
+  const siteList = document.getElementById('data-dispersed-list');
+  pddList.replaceChildren();
+  siteList.replaceChildren();
+  pddHeading.hidden = true;
+  siteHeading.hidden = true;
+  status.hidden = true;
+  if (!state.data) {
+    if (state.dataError) {
+      statusText.textContent = state.t('errors.data_load_failed');
+      status.hidden = false;
+    }
+    return;
+  }
+  const datasets = state.data.datasets || [];
+  if (datasets.length === 0) {
+    statusText.textContent = state.t('states.no_data_text');
+    status.hidden = false;
+  } else {
+    datasets.forEach(function (ds) { pddList.append(buildDatasetCard(ds)); });
+    pddHeading.hidden = false;
+  }
+  const sets = state.dispersedSets || [];
+  if (sets.length > 0) {
+    sets.forEach(function (set) { siteList.append(buildSiteCard(set)); });
+    siteHeading.hidden = false;
+  }
+}
 
 // end of app.js

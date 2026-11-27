@@ -214,5 +214,22 @@
     "note_western": "Figures from two published simulation studies using ORNL phantoms (references 10 and 11)",
     "note_computed": "Brain figures for ages 5, 10 and 15 are computed from example doses in the paper, not taken directly",
     "load_failed": "Dispersed-dose data is unavailable right now. Reload the page and try again"
+  },
+  "data": {
+    "lead": "Beam datasets and dispersed-dose sources, with their points, references and status",
+    "pdd_heading": "PDD datasets",
+    "dispersed_heading": "Dispersed-dose datasets",
+    "points_caption": "Depth and PDD points of the dataset",
+    "col_depth": "Depth (cm)",
+    "col_pdd": "PDD (%)",
+    "col_method": "How obtained",
+    "col_status": "Status",
+    "method_text": "From the paper text",
+    "method_table": "From a table",
+    "method_text_or_table": "From text or table",
+    "method_graph": "Read from a graph",
+    "method_computed": "Computed",
+    "points_count": "Points",
+    "refs_label": "References"
   }
 }
