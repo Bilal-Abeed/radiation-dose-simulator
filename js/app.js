@@ -908,6 +908,72 @@ function showDataStatus(status, disableAll) {
   }
 }
 
+/** Prefer the DOI; fall back to a plain http(s) URL; otherwise no link. */
+function getReferenceLink(reference) {
+  if (reference.doi) {
+    return { href: 'https://doi.org/' + reference.doi, text: reference.doi };
+  }
+  if (reference.url && /^https?:\/\//i.test(reference.url)) {
+    return { href: reference.url, text: reference.url };
+  }
+  return null;
+}
+
+/** Fill the references page from the loaded references (file order). */
+function renderReferences() {
+  const list = document.getElementById('reference-list');
+  const status = document.getElementById('references-status');
+  if (!list || !status) return;
+
+  const references = state.data?.referencesById
+    ? [...state.data.referencesById.values()].filter((r) => !['unconfirmed', 'not_found'].includes(r.verification?.status))
+    : [];
+  list.replaceChildren();
+
+  if (references.length === 0) {
+    if (!state.data && !state.dataError) {
+      status.hidden = true;
+      return;
+    }
+    setText('references-status-text', state.t('errors.data_load_failed'));
+    status.hidden = false;
+    return;
+  }
+  status.hidden = true;
+
+  for (const reference of references) {
+    const item = document.createElement('li');
+    item.className = 'reference-item';
+
+    const id = document.createElement('span');
+    id.className = 'reference-item__id';
+    id.textContent = reference.id;
+    item.append(id);
+
+    const citation = document.createElement('p');
+    citation.className = 'reference-item__citation';
+    citation.setAttribute('dir', 'auto');
+    citation.textContent = reference.citation;
+    item.append(citation);
+
+    const link = getReferenceLink(reference);
+    if (link) {
+      const paragraph = document.createElement('p');
+      const anchor = document.createElement('a');
+      anchor.className = 'ltr';
+      anchor.href = link.href;
+      anchor.target = '_blank';
+      anchor.rel = 'noopener noreferrer';
+      anchor.textContent = link.text;
+      paragraph.append(anchor);
+      item.append(paragraph);
+    }
+
+    list.append(item);
+  }
+}
+onLanguageChange(renderReferences);
+
 async function init() {
   // 1. Language first (the saved choice, else Arabic), so every later
   //    piece of text can use state.t.
@@ -932,6 +998,7 @@ async function init() {
       console.warn('[app] Some datasets were skipped:', state.data.problems);
     }
     populateDatasets();
+    renderReferences();
     if (state.data.datasets.length === 0) {
       showDataStatus({ title: 'states.no_data_title', text: 'states.no_data_text' }, false);
     }
@@ -939,6 +1006,7 @@ async function init() {
     state.dataError = error;
     console.error('[app] Could not load the data files.', error);
     showDataStatus({ text: 'errors.data_load_failed' }, true);
+    renderReferences();
   }
 
   // 4. Dispersed-dose card (optional; shows its own message if unavailable).

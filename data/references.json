@@ -13,12 +13,12 @@
     },
     {
       "id": "ref-2",
-      "citation": "ICRP. Basic anatomical and physiological data for use in radiological protection: reference values. ICRP Publication 89. Ann ICRP. 2002.",
-      "doi": null,
+      "citation": "ICRP. Basic anatomical and physiological data for use in radiological protection: reference values. ICRP Publication 89. Ann ICRP. 2002;32(3-4):1-277. doi:10.1016/S0146-6453(03)00002-2",
+      "doi": "10.1016/S0146-6453(03)00002-2",
       "url": null,
       "verification": {
         "status": "excerpt_only",
-        "note": "اطُّلع على أوصاف ومقتطفات فقط؛ يلزم الأصل لتأكيد القيم."
+        "note": "تحققت البيانات الببليوغرافية من صفحات الناشر والفهارس (27 نوفمبر 2026). لم تُقرأ جداول التقرير كاملة، ولا تُستعمل أرقامه في التطبيق."
       }
     },
     {
@@ -33,12 +33,12 @@
     },
     {
       "id": "ref-4",
-      "citation": "Tonkopi E, Iwaskow M, Lønningen CK, Johansen AM, Suganthan S, Kotlyarova Y, Badawy M, et al. A multi-institutional CT practices survey of pediatric head, chest, and abdomen-pelvis examinations. Acta Radiol Open. 2025;14(5):1-9.",
+      "citation": "Tonkopi E, Iwaskow M, Lønningen CK, Johansen AM, Suganthan S, Kotlyarova Y, Badawy M, Gunn C, Kimber J, Jackson D, Tetteh MA, Holter TO, Johansen S. A multi-institutional CT practices survey of pediatric head, chest, and abdomen-pelvis examinations. Acta Radiol Open. 2025;14(5):1-9. doi:10.1177/20584601251340974",
       "doi": "10.1177/20584601251340974",
       "url": null,
       "verification": {
-        "status": "needs_check",
-        "note": "PMC12075985. قائمة المؤلفين مقطوعة وتُستكمل، وأرقام السمك لم تُعاد مراجعتها على جدول الورقة."
+        "status": "excerpt_only",
+        "note": "تحققت البيانات الببليوغرافية وقائمة المؤلفين الكاملة (13 مؤلفاً) من PMC وSAGE (27 نوفمبر 2026). قياس AP عند مستوى carina، وفئات العمر <1 و1-5 و6-10 و11-15. أرقام السمك لم تُراجع على الجدول."
       }
     },
     {
@@ -47,18 +47,18 @@
       "doi": null,
       "url": "https://theses.gla.ac.uk/76424",
       "verification": {
-        "status": "needs_check",
-        "note": "تحقق من صفحة المستودع."
+        "status": "excerpt_only",
+        "note": "تحقق من صفحة مستودع جامعة غلاسكو (27 نوفمبر 2026): 8566 طفلاً ليبياً بعمر 6-17 سنة في طرابلس (1983-1984). لم نجد فيما اطّلعنا عليه سمك الصدر حسب العمر."
       }
     },
     {
       "id": "ref-5b",
-      "citation": "Bordom JH, Billot L, Gueguen R, Deschamps JP. New growth charts for Libyan preschool children. East Mediterr Health J. 2008;14(6):1400-12.",
+      "citation": "Bordom JH, Billot L, Gueguen R, Deschamps JP. New growth charts for Libyan preschool children. East Mediterr Health J. 2008;14(6):1400-12",
       "doi": null,
-      "url": null,
+      "url": "https://www.emro.who.int/emhj-volume-14-2008/volume-14-issue-6/18.html",
       "verification": {
-        "status": "needs_check",
-        "note": "تحقق من صفحة EMRO. الحرف الأوسط لاسم المؤلف الأخير يظهر JR في فهرس وJP في الموقع الرسمي؛ يُعتمد الموقع الرسمي ويُراجَع."
+        "status": "excerpt_only",
+        "note": "تحققت البيانات من موقع EMRO (27 نوفمبر 2026): 1473 طفلاً دون الخامسة، وزن وطول. الحرف الأخير للمؤلف الرابع JP في الموقع الرسمي وJR في بعض الفهارس."
       }
     },
     {
@@ -85,40 +85,40 @@
       "id": "ref-6b",
       "citation": "Ibrahim U, Idris MM, Abdullahi MA, Joseph DZ. Comparison of calculated percentage depth doses at extended source-to-surface distance for 6 MV and 15 MV photon beam of a linear accelerator. J Radiogr Radiat Sci. 2018;32(1):98-103.",
       "doi": null,
-      "url": null,
+      "url": "https://ajol.info/index.php/jrrs/article/view/223076",
       "verification": {
-        "status": "needs_check",
-        "note": "تحقق من نص الورقة (D10 = 67.9% لـ6 MV، Dmax = 1.62 سم، حقل 10×10، SSD 100 سم). لا تُستعمل قيمة سطحها 65.3%."
+        "status": "excerpt_only",
+        "note": "تحققت النتائج من ملخص المجلة على AJOL (27 نوفمبر 2026): Dmax 1.62 و2.65 سم، وD10 67.9% و75.9% لحزمتي 6 و15 MV، جهاز Elekta NHA SLi 1998. لا تُستعمل قيمة السطح 65.3%."
       }
     },
     {
       "id": "ref-7",
-      "citation": "BJR Supplement 25.",
+      "citation": "British Institute of Radiology, Institute of Physics and Engineering in Medicine and Biology Joint Working Party. Central axis depth dose data for use in radiotherapy: 1996. A survey of depth doses and related data measured in water or equivalent media. Br J Radiol Suppl 25. London: British Institute of Radiology; 1996",
       "doi": null,
       "url": null,
       "verification": {
         "status": "secondary_only",
-        "note": "مرجع ثانوي، مقتبس عبر المرجع 1، ولم يُطَّلع على أصله."
+        "note": "تحققت البيانات الببليوغرافية من فهرس مكتبة (27 نوفمبر 2026): Supplement 25 (1996)، نسخة منقحة من Supplement 17. لم تُراجع أرقامه من أصله؛ أرقام السطح و10 سم منقولة عبر المرجع 1."
       }
     },
     {
       "id": "ref-8",
       "citation": "IAEA. Absorbed dose determination in external beam radiotherapy: an international code of practice for dosimetry based on standards of absorbed dose to water. Technical Reports Series No. 398 (Rev. 1). Vienna: IAEA; 2024. STI/DOC/010/398 (Rev. 1).",
       "doi": "10.61092/iaea.ve7q-y94k",
-      "url": null,
+      "url": "https://www.iaea.org/publications/15048/absorbed-dose-determination-in-external-beam-radiotherapy",
       "verification": {
-        "status": "needs_check",
-        "note": "تحقق من صفحة الناشر؛ الطبعة الأصلية 2000."
+        "status": "excerpt_only",
+        "note": "تحققت البيانات من صفحة الناشر IAEA (27 نوفمبر 2026): الطبعة المنقحة Rev. 1، 2024، وDOI مطابق. بروتوكول معايرة وليس جدول جرعات."
       }
     },
     {
       "id": "ref-9",
-      "citation": "Kleinman PL, et al. AJR Am J Roentgenol. 2010;194(6):1611-1619.",
-      "doi": null,
+      "citation": "Kleinman PL, Strauss KJ, Zurakowski D, Buckley KS, Taylor GA. Patient size measured on CT images as a function of age at a tertiary care children's hospital. AJR Am J Roentgenol. 2010;194(6):1611-9. doi:10.2214/AJR.09.3771",
+      "doi": "10.2214/AJR.09.3771",
       "url": null,
       "verification": {
-        "status": "needs_check",
-        "note": "المصدر الأولي لأرقام AP في جدول AAPM (ref-3)، والتفاصيل مأخوذة من قائمة مراجع وثيقة AAPM. لم يُفتح المقال نفسه بعد: يلزم استكمال العنوان وقائمة المؤلفين وDOI من المصدر، والتأكد من أن أرقام AP فيه تطابق ما نقلته AAPM."
+        "status": "secondary_only",
+        "note": "تحققت البيانات الببليوغرافية من قوائم مراجع أوراق أخرى (27 نوفمبر 2026). لم يُفتح المقال نفسه، ولم تُطابَق أرقام AP فيه مع جدول AAPM."
       }
     },
     {
