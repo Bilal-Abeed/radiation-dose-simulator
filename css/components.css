@@ -81,7 +81,7 @@
   color: var(--color-on-primary);
 }
 
-.card--filled a {
+.card--filled a:not(.btn) {
   color: inherit;
 }
 
