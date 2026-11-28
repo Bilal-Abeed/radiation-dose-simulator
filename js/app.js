@@ -853,6 +853,7 @@ async function initDispersed() {
     state.dispersedSets = result.sets;
     renderData();
     renderComparison();
+    renderHome();
     state.dispersed =
       result.sets.find((set) => set.id === DEFAULT_SITE_ID) ?? result.sets[0] ?? null;
   } catch (error) {
@@ -1005,6 +1006,7 @@ async function init() {
     renderReferences();
     renderData();
     renderComparison();
+    renderHome();
     if (state.data.datasets.length === 0) {
       showDataStatus({ title: 'states.no_data_title', text: 'states.no_data_text' }, false);
     }
@@ -1015,6 +1017,7 @@ async function init() {
     renderReferences();
     renderData();
     renderComparison();
+    renderHome();
   }
 
   // 4. Dispersed-dose card (optional; shows its own message if unavailable).
@@ -1321,5 +1324,133 @@ function renderComparison({ rebuild = false } = {}) {
   renderComparisonCurves(state.data.datasets || [], rebuild);
   renderComparisonSites(state.dispersedSets || []);
 }
+
+let homeChart = null;
+
+function renderHome({ rebuild = false } = {}) {
+  const statusWrap = document.getElementById('home-status');
+  if (!statusWrap || !state.t) return;
+  const t = state.t;
+  const statusText = document.getElementById('home-status-text');
+  if (!state.data) {
+    if (state.dataError) {
+      statusText.textContent = t('errors.data_load_failed');
+      statusWrap.hidden = false;
+    }
+    return;
+  }
+  statusWrap.hidden = true;
+
+  const datasets = state.data.datasets || [];
+  const sets = state.dispersedSets || [];
+
+  // PDD curve of the latest loaded dataset (no marker, no range)
+  const canvas = document.getElementById('home-canvas');
+  const chartEmpty = document.getElementById('home-chart-empty');
+  const chartWrap = document.getElementById('home-chart-wrap');
+  const caption = document.getElementById('home-chart-caption');
+  if (datasets.length === 0) {
+    if (homeChart) {
+      homeChart.destroy();
+      homeChart = null;
+    }
+    chartEmpty.hidden = false;
+    chartWrap.hidden = true;
+    caption.textContent = '';
+  } else {
+    chartEmpty.hidden = true;
+    chartWrap.hidden = false;
+    const latest = datasets[datasets.length - 1];
+    if (homeChart && rebuild) {
+      homeChart.destroy();
+      homeChart = null;
+    }
+    if (!homeChart) {
+      try {
+        homeChart = createPddChart(canvas, {
+          labels: { xAxis: t('chart.x_axis'), yAxis: t('chart.y_axis') }
+        });
+      } catch (error) {
+        console.error(error);
+      }
+    }
+    if (homeChart) homeChart.update({ datasets: [latest] });
+    caption.textContent = latest.name;
+  }
+
+  // Dataset chips: open the simulation with the dataset preselected
+  const chips = document.getElementById('home-datasets');
+  chips.replaceChildren();
+  if (datasets.length === 0) {
+    chips.append(dataEl('p', 'text-muted', t('states.no_data_text')));
+  } else {
+    datasets.forEach(function (ds) {
+      const chip = dataEl('button', 'dataset-chip');
+      chip.type = 'button';
+      chip.setAttribute('aria-pressed', 'false');
+      const name = dataEl('span', '', ds.name);
+      name.dir = 'auto';
+      chip.append(name);
+      chip.append(dataBadge(ds.status));
+      chip.addEventListener('click', function () {
+        const select = document.getElementById('dataset-select');
+        if (select) {
+          select.value = ds.id;
+          select.dispatchEvent(new Event('change', { bubbles: true }));
+        }
+        location.hash = '#simulation';
+      });
+      chips.append(chip);
+    });
+  }
+
+  // Documentation status: every number is computed from the loaded files
+  const documented = datasets.filter(function (ds) { return ds.status === 'documented'; }).length;
+  const docText = document.getElementById('home-doc-text');
+  docText.textContent = datasets.length
+    ? t('home.documentation_text', { documented: documented, total: datasets.length })
+    : t('states.no_data_text');
+
+  let shownRefs = 0;
+  if (state.data.referencesById) {
+    state.data.referencesById.forEach(function (ref) {
+      const s = ref.verification && ref.verification.status;
+      if (s !== 'unconfirmed' && s !== 'not_found') shownRefs += 1;
+    });
+  }
+
+  const byStatus = {};
+  let totalPoints = 0;
+  datasets.concat(sets).forEach(function (set) {
+    (set.points || []).forEach(function (p) {
+      totalPoints += 1;
+      byStatus[p.status] = (byStatus[p.status] || 0) + 1;
+    });
+  });
+
+  const list = document.getElementById('home-doc-list');
+  list.replaceChildren();
+  list.append(dataInfoRow(t('home.count_pdd'), datasets.length, true));
+  list.append(dataInfoRow(t('home.count_dispersed'), sets.length, true));
+  list.append(dataInfoRow(t('home.count_references'), shownRefs, true));
+  list.append(dataInfoRow(t('home.count_points'), totalPoints, true));
+  const order = ['documented', 'read_from_graph', 'computed', 'experimental'];
+  Object.keys(byStatus).forEach(function (s) {
+    if (!order.includes(s)) order.push(s);
+  });
+  order.forEach(function (s) {
+    if (!byStatus[s]) return;
+    const row = dataEl('div', 'info-row');
+    const dt = dataEl('dt', 'info-row__label');
+    dt.append(dataBadge(s));
+    row.append(dt);
+    const dd = dataEl('dd', 'info-row__value');
+    dd.append(dataEl('span', 'ltr', String(byStatus[s])));
+    row.append(dd);
+    list.append(row);
+  });
+}
+
+onLanguageChange(() => renderHome({ rebuild: true }));
 
 // end of app.js

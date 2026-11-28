@@ -44,7 +44,14 @@
     "report_title": "التقارير",
     "report_text": "معاينة التقرير وطباعته أو حفظه PDF.",
     "references_title": "المراجع العلمية",
-    "references_text": "مراجع كل رقم وحالة التحقق منها."
+    "references_text": "مراجع كل رقم وحالة التحقق منها.",
+    "open_comparison": "افتح المقارنة",
+    "open_report": "افتح التقرير",
+    "open_references": "افتح المراجع",
+    "count_pdd": "مجموعات PDD",
+    "count_dispersed": "مجموعات الجرعة المتشتتة",
+    "count_references": "المراجع المعروضة",
+    "count_points": "نقاط البيانات"
   },
   "inputs": {
     "title": "المدخلات",

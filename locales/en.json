@@ -44,7 +44,14 @@
     "report_title": "Reports",
     "report_text": "Preview the report, then print it or save it as PDF.",
     "references_title": "Scientific references",
-    "references_text": "The reference behind every number and its verification status."
+    "references_text": "The reference behind every number and its verification status.",
+    "open_comparison": "Open comparison",
+    "open_report": "Open report",
+    "open_references": "Open references",
+    "count_pdd": "PDD datasets",
+    "count_dispersed": "Dispersed-dose sets",
+    "count_references": "References listed",
+    "count_points": "Data points"
   },
   "inputs": {
     "title": "Inputs",

@@ -49,7 +49,67 @@
         <h1 class="page-header__title" id="home-title" data-i18n="home.title"></h1>
         <p class="page-header__lead" data-i18n="home.lead"></p>
       </header>
-      <!-- Home grid: later step -->
+      <div id="home-status" hidden>
+        <div class="empty-state" role="alert">
+          <p class="empty-state__title" id="home-status-text"></p>
+        </div>
+      </div>
+      <div class="grid">
+        <section class="card col-7 stack" aria-labelledby="home-intro-title">
+          <p class="card__eyebrow ltr" data-i18n="app.name_en"></p>
+          <h2 class="card__title" id="home-intro-title" data-i18n="app.name"></h2>
+          <p class="text-muted" data-i18n="app.tagline"></p>
+        </section>
+
+        <section class="card card--filled col-5 stack" aria-labelledby="home-new-title">
+          <h2 class="card__title" id="home-new-title" data-i18n="home.new_simulation_title"></h2>
+          <p data-i18n="home.new_simulation_text"></p>
+          <a class="btn btn--on-primary" href="#simulation" data-i18n="home.new_simulation_cta"></a>
+        </section>
+
+        <section class="card chart-card col-8 row-2" aria-labelledby="home-chart-title">
+          <h2 class="card__title" id="home-chart-title" data-i18n="home.chart_title"></h2>
+          <div id="home-chart-empty" hidden>
+            <div class="empty-state">
+              <p class="empty-state__title" data-i18n="states.no_data_title"></p>
+              <p data-i18n="states.no_data_text"></p>
+            </div>
+          </div>
+          <div id="home-chart-wrap">
+            <div class="chart-box"><canvas id="home-canvas"></canvas></div>
+            <p class="text-muted" id="home-chart-caption" dir="auto"></p>
+          </div>
+        </section>
+
+        <section class="card col-4 stack" aria-labelledby="home-datasets-title">
+          <h2 class="card__title" id="home-datasets-title" data-i18n="home.datasets_title"></h2>
+          <div class="dataset-chips" id="home-datasets"></div>
+        </section>
+
+        <section class="card col-4 stack" aria-labelledby="home-doc-title">
+          <h2 class="card__title" id="home-doc-title" data-i18n="home.documentation_title"></h2>
+          <p class="text-muted" id="home-doc-text"></p>
+          <dl class="info-list" id="home-doc-list"></dl>
+        </section>
+
+        <section class="card col-5 stack" aria-labelledby="home-comparison-title">
+          <h2 class="card__title" id="home-comparison-title" data-i18n="home.comparison_title"></h2>
+          <p class="text-muted" data-i18n="home.comparison_text"></p>
+          <a class="btn btn--secondary" href="#comparison" data-i18n="home.open_comparison"></a>
+        </section>
+
+        <section class="card col-3 stack" aria-labelledby="home-report-title">
+          <h2 class="card__title" id="home-report-title" data-i18n="home.report_title"></h2>
+          <p class="text-muted" data-i18n="home.report_text"></p>
+          <a class="btn btn--secondary" href="#report" data-i18n="home.open_report"></a>
+        </section>
+
+        <section class="card col-4 stack" aria-labelledby="home-references-title">
+          <h2 class="card__title" id="home-references-title" data-i18n="home.references_title"></h2>
+          <p class="text-muted" data-i18n="home.references_text"></p>
+          <a class="btn btn--secondary" href="#references" data-i18n="home.open_references"></a>
+        </section>
+      </div>
     </section>
 
     <section id="page-simulation" class="page" data-page="simulation" aria-labelledby="simulation-title" hidden>
