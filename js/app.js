@@ -852,6 +852,7 @@ async function initDispersed() {
     }
     state.dispersedSets = result.sets;
     renderData();
+    renderComparison();
     state.dispersed =
       result.sets.find((set) => set.id === DEFAULT_SITE_ID) ?? result.sets[0] ?? null;
   } catch (error) {
@@ -975,6 +976,7 @@ function renderReferences() {
 }
 onLanguageChange(renderReferences);
 onLanguageChange(renderData);
+onLanguageChange(() => renderComparison({ rebuild: true }));
 
 async function init() {
   // 1. Language first (the saved choice, else Arabic), so every later
@@ -1002,6 +1004,7 @@ async function init() {
     populateDatasets();
     renderReferences();
     renderData();
+    renderComparison();
     if (state.data.datasets.length === 0) {
       showDataStatus({ title: 'states.no_data_title', text: 'states.no_data_text' }, false);
     }
@@ -1011,6 +1014,7 @@ async function init() {
     showDataStatus({ text: 'errors.data_load_failed' }, true);
     renderReferences();
     renderData();
+    renderComparison();
   }
 
   // 4. Dispersed-dose card (optional; shows its own message if unavailable).
@@ -1166,6 +1170,156 @@ function renderData() {
     sets.forEach(function (set) { siteList.append(buildSiteCard(set)); });
     siteHeading.hidden = false;
   }
+}
+
+// ---- Comparison page (PDD curves and dispersed dose by site) ----
+var comparisonChart;
+var comparisonOrgan = 'spine';
+var comparisonBound = false;
+
+function comparisonSiteKey(set) {
+  return String(set.id).replace(/-6mv.*$/, '').replace(/-/g, '_');
+}
+
+function comparisonOrgans(sets) {
+  const organs = [];
+  sets.forEach(function (set) {
+    (set.organs || []).forEach(function (organ) {
+      if (!organs.includes(organ)) organs.push(organ);
+    });
+  });
+  return organs;
+}
+
+function renderComparisonCurves(datasets, rebuild) {
+  const t = state.t;
+  const wrap = document.getElementById('comparison-curves-wrap');
+  const note = document.getElementById('comparison-curves-note');
+  const legend = document.getElementById('comparison-legend');
+  const canvas = document.getElementById('comparison-canvas');
+  legend.replaceChildren();
+  if (datasets.length === 0) {
+    if (comparisonChart) {
+      comparisonChart.destroy();
+      comparisonChart = null;
+    }
+    wrap.hidden = true;
+    return;
+  }
+  wrap.hidden = false;
+  note.hidden = datasets.length > 1;
+  if (comparisonChart && rebuild) {
+    comparisonChart.destroy();
+    comparisonChart = null;
+  }
+  if (!comparisonChart) {
+    try {
+      comparisonChart = createPddChart(canvas, {
+        labels: { xAxis: t('chart.x_axis'), yAxis: t('chart.y_axis') }
+      });
+    } catch (error) {
+      console.error(error);
+      return;
+    }
+  }
+  comparisonChart.update({ datasets: datasets });
+  datasets.forEach(function (ds, i) {
+    const item = dataEl('li', 'chart-legend__item');
+    const swatch = dataEl('span', 'chart-legend__swatch');
+    swatch.style.backgroundColor = 'var(--chart-' + ((i % 4) + 1) + ')';
+    item.append(swatch);
+    item.append(document.createTextNode(ds.name));
+    legend.append(item);
+  });
+}
+
+function renderComparisonSites(sets) {
+  const t = state.t;
+  const wrap = document.getElementById('comparison-sites-wrap');
+  const organs = comparisonOrgans(sets);
+  if (sets.length === 0 || organs.length === 0) {
+    wrap.hidden = true;
+    return;
+  }
+  wrap.hidden = false;
+  if (!organs.includes(comparisonOrgan)) comparisonOrgan = organs[0];
+
+  const select = document.getElementById('comparison-organ');
+  select.replaceChildren();
+  organs.forEach(function (organ) {
+    const option = document.createElement('option');
+    const key = 'dispersed.organ_' + organ;
+    const label = t(key);
+    option.value = organ;
+    option.textContent = label === key ? organ : label;
+    option.selected = organ === comparisonOrgan;
+    select.append(option);
+  });
+  if (!comparisonBound) {
+    select.addEventListener('change', function () {
+      comparisonOrgan = select.value;
+      renderComparison();
+    });
+    comparisonBound = true;
+  }
+
+  const head = document.getElementById('comparison-head');
+  const body = document.getElementById('comparison-rows');
+  head.replaceChildren();
+  body.replaceChildren();
+  const corner = dataEl('th', '', t('dispersed.col_age'));
+  corner.scope = 'col';
+  head.append(corner);
+  const byAge = sets.map(function (set) {
+    const th = dataEl('th', '', t('dispersed.site_' + comparisonSiteKey(set)));
+    th.scope = 'col';
+    head.append(th);
+    const map = {};
+    getDispersedSeries(set, comparisonOrgan).forEach(function (p) {
+      map[p.phantom_age] = p;
+    });
+    return map;
+  });
+  PHANTOM_AGES.forEach(function (age) {
+    const tr = dataEl('tr');
+    const rowHead = dataEl('th', '', t('dispersed.age_' + age));
+    rowHead.scope = 'row';
+    tr.append(rowHead);
+    byAge.forEach(function (map) {
+      const td = dataEl('td', 'num');
+      const point = map[age];
+      if (point) {
+        td.append(document.createTextNode(String(point.ratio_percent)));
+        if (point.status !== 'documented') {
+          td.append(document.createTextNode(' '));
+          td.append(dataBadge(point.status));
+        }
+      } else {
+        td.append(dataBadge('unavailable'));
+      }
+      tr.append(td);
+    });
+    body.append(tr);
+  });
+}
+
+function renderComparison({ rebuild = false } = {}) {
+  const section = document.getElementById('page-comparison');
+  if (!section || !state.t) return;
+  const status = document.getElementById('comparison-status');
+  const statusText = document.getElementById('comparison-status-text');
+  status.hidden = true;
+  if (!state.data) {
+    document.getElementById('comparison-curves-wrap').hidden = true;
+    document.getElementById('comparison-sites-wrap').hidden = true;
+    if (state.dataError) {
+      statusText.textContent = state.t('errors.data_load_failed');
+      status.hidden = false;
+    }
+    return;
+  }
+  renderComparisonCurves(state.data.datasets || [], rebuild);
+  renderComparisonSites(state.dispersedSets || []);
 }
 
 // end of app.js

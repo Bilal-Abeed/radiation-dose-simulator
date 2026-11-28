@@ -155,7 +155,13 @@
   "comparison": {
     "title": "Dataset comparison",
     "lead": "Choose two or more datasets to show their curves together.",
-    "empty": "Comparison needs at least two datasets."
+    "empty": "Comparison needs at least two datasets.",
+    "lead_page": "Compare PDD curves across datasets and dispersed-dose shares across tumour sites",
+    "curves_heading": "PDD curves",
+    "curves_note": "Every loaded dataset is shown here. One dataset is available now, and each one added to the project appears automatically",
+    "sites_heading": "Dispersed dose by tumour site",
+    "sites_lead": "Share of the tumour dose reaching the chosen organ, by site and phantom age (simulation)",
+    "sites_caption": "Dispersed-dose share compared across tumour sites"
   },
   "references": {
     "title": "Scientific references",

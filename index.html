@@ -242,6 +242,44 @@
       <h2 id="data-dispersed-heading" data-i18n="data.dispersed_heading" hidden></h2>
       <div class="grid" id="data-dispersed-list"></div>
     </section>
+    <section id="page-comparison" class="page" data-page="comparison" aria-labelledby="comparison-title" hidden>
+      <header class="page-header">
+        <h1 class="page-header__title" id="comparison-title" data-i18n="pages.comparison"></h1>
+        <p class="page-header__lead" data-i18n="comparison.lead_page"></p>
+      </header>
+      <div id="comparison-status" hidden>
+        <div class="empty-state" role="alert">
+          <p class="empty-state__title" id="comparison-status-text"></p>
+        </div>
+      </div>
+      <div class="stack">
+        <div id="comparison-curves-wrap" hidden>
+          <section class="card chart-card" aria-labelledby="comparison-curves-title">
+            <h2 class="card__title" id="comparison-curves-title" data-i18n="comparison.curves_heading"></h2>
+            <p class="text-muted" id="comparison-curves-note" data-i18n="comparison.curves_note" hidden></p>
+            <div class="chart-box"><canvas id="comparison-canvas" role="img" data-i18n-attr="aria-label:chart.title"></canvas></div>
+            <ul class="chart-legend" id="comparison-legend"></ul>
+          </section>
+        </div>
+        <div id="comparison-sites-wrap" hidden>
+          <section class="card stack" aria-labelledby="comparison-sites-title">
+            <h2 class="card__title" id="comparison-sites-title" data-i18n="comparison.sites_heading"></h2>
+            <p class="text-muted" data-i18n="comparison.sites_lead"></p>
+            <div class="field">
+              <label for="comparison-organ" data-i18n="dispersed.organ_label"></label>
+              <select id="comparison-organ"></select>
+            </div>
+            <div class="table-scroll">
+              <table>
+                <caption class="sr-only" data-i18n="comparison.sites_caption"></caption>
+                <thead><tr id="comparison-head"></tr></thead>
+                <tbody id="comparison-rows"></tbody>
+              </table>
+            </div>
+          </section>
+        </div>
+      </div>
+    </section>
   </main>
 
   <footer class="app-footer">
