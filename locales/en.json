@@ -188,7 +188,12 @@
     "print": "Print report",
     "generated_on": "Generated on",
     "app_version": "App version",
-    "interpolation_method": "Interpolation method"
+    "interpolation_method": "Interpolation method",
+    "warnings_heading": "Scientific notes",
+    "references_heading": "References",
+    "empty_text": "Create a simulation first: choose an age group, a depth and a dataset, then come back to preview the report.",
+    "open_simulation": "Open simulation",
+    "method_value": "Linear interpolation between table points"
   },
   "common": {
     "close": "Close",

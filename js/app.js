@@ -557,6 +557,7 @@ function updateSimulation() {
   updateInitialState();
   renderSource();
   chartMarker = null;
+  state.lastResult = null;
   renderChart();
 
   const input = document.getElementById('depth-input');
@@ -594,6 +595,7 @@ function updateSimulation() {
 
   renderWarnings(result.warnings);
   chartMarker = { depth: result.depth, pdd: result.pdd };
+  state.lastResult = { depth: result.depth, pdd: result.pdd, datasetId: dataset.id, categoryId: state.categoryId, warnings: result.warnings };
   renderChart();
   const label = document.querySelector('.sim-result .result-tile__label');
   if (label) label.textContent = state.t('result.label', { depth: result.depth });
@@ -1452,5 +1454,157 @@ function renderHome({ rebuild = false } = {}) {
 }
 
 onLanguageChange(() => renderHome({ rebuild: true }));
+
+const REPORT_APP_VERSION = '4194622';
+
+const REPORT_WARNING_NOTES = {
+  beyond_chest: ['exceeds_thickness', 'estimated'],
+  chest_unavailable: ['adult_no_range', ''],
+  few_points: ['few_points', 'estimated'],
+  estimated_points: ['read_from_graph', 'estimated'],
+  experimental: ['experimental', 'danger']
+};
+
+let reportChart = null;
+
+function reportFill(id, rows) {
+  const el = document.getElementById(id);
+  if (el) el.replaceChildren(...rows);
+}
+
+function reportNote(t, key, tone, params) {
+  const li = dataEl('li', 'warning-note' + (tone ? ' warning-note--' + tone : ''));
+  const box = dataEl('div');
+  box.append(dataEl('span', 'warning-note__title', t('warnings.' + key + '_title')));
+  box.append(dataEl('span', '', t('warnings.' + key, params || {})));
+  li.append(box);
+  return li;
+}
+
+function renderReport({ rebuild = false } = {}) {
+  const body = document.getElementById('report-body');
+  const empty = document.getElementById('report-empty');
+  if (!body || !empty || !state.t) return;
+  if (location.hash !== '#report') return;
+  const t = state.t;
+  const last = state.lastResult;
+  const dataset = last && state.data
+    ? state.data.datasets.find(function (d) { return d.id === last.datasetId; })
+    : null;
+  const category = last && state.data
+    ? getCategory(state.data.anthropometry, last.categoryId)
+    : null;
+
+  if (!last || !dataset || !category) {
+    empty.hidden = false;
+    body.hidden = true;
+    if (reportChart) {
+      reportChart.destroy();
+      reportChart = null;
+    }
+    return;
+  }
+  empty.hidden = true;
+  body.hidden = false;
+
+  reportFill('report-meta', [
+    dataInfoRow(t('report.generated_on'), new Date().toISOString().slice(0, 10), true),
+    dataInfoRow(t('report.app_version'), REPORT_APP_VERSION, true),
+    dataInfoRow(t('report.interpolation_method'), t('report.method_value'), false)
+  ]);
+
+  reportFill('report-inputs', [
+    dataInfoRow(t('inputs.age_group'), t('ages.' + last.categoryId), false),
+    dataInfoRow(t('inputs.depth'), last.depth + ' ' + t('inputs.depth_unit'), true),
+    dataInfoRow(t('inputs.dataset'), dataset.name, false)
+  ]);
+
+  reportFill('report-result', [
+    dataInfoRow(t('result.title'), last.pdd.toFixed(2) + t('result.unit'), true),
+    dataInfoRow(t('source.reference'), dataset.reference_id, true)
+  ]);
+
+  reportFill('report-beam', [
+    dataInfoRow(t('beam.radiation_type'), dataset.radiation_type === 'photon' ? t('beam.photon') : t('beam.unknown'), false),
+    dataInfoRow(t('beam.energy'), dataset.energy_mv + ' MV', true),
+    dataInfoRow(t('beam.field_size'), String(dataset.field_size_cm).replace('x', '\u00D7') + ' cm', true),
+    dataInfoRow(t('beam.ssd'), dataset.ssd_cm + ' cm', true),
+    dataInfoRow(t('beam.device'), dataset.device, false),
+    dataInfoRow(t('beam.institution'), dataset.institution, false)
+  ]);
+
+  const statusRow = dataEl('div', 'info-row');
+  statusRow.append(dataEl('dt', 'info-row__label', t('source.data_status')));
+  const statusDd = dataEl('dd', 'info-row__value');
+  statusDd.append(dataBadge(dataset.status));
+  statusRow.append(statusDd);
+  reportFill('report-source', [
+    dataInfoRow(t('source.dataset'), dataset.name, false),
+    statusRow,
+    dataInfoRow(t('source.thickness'), formatRange(category.ap_min_cm, category.ap_max_cm, t('source.unit_cm')), true),
+    dataInfoRow(t('source.weight'), formatRange(category.weight_min_kg, category.weight_max_kg, t('source.unit_kg')), true)
+  ]);
+
+  const notes = [];
+  (last.warnings || []).forEach(function (w) {
+    const spec = REPORT_WARNING_NOTES[w.code];
+    if (spec) notes.push(reportNote(t, spec[0], spec[1], w.params));
+  });
+  notes.push(reportNote(t, 'ap_note', '', {}));
+  notes.push(reportNote(t, 'western_data', '', {}));
+  reportFill('report-warnings', notes);
+
+  const refIds = [];
+  [dataset.reference_id, category.reference_id].forEach(function (id) {
+    if (id && !refIds.includes(id)) refIds.push(id);
+  });
+  const refItems = [];
+  refIds.forEach(function (id) {
+    const ref = state.data.referencesById && state.data.referencesById.get(id);
+    if (!ref) return;
+    const li = dataEl('li', 'reference-item');
+    li.append(dataEl('span', 'reference-item__id', id));
+    const cite = dataEl('p', 'reference-item__citation', ref.citation);
+    cite.dir = 'auto';
+    li.append(cite);
+    refItems.push(li);
+  });
+  reportFill('report-references', refItems);
+
+  const canvas = document.getElementById('report-canvas');
+  if (reportChart && rebuild) {
+    reportChart.destroy();
+    reportChart = null;
+  }
+  if (!reportChart) {
+    try {
+      reportChart = createPddChart(canvas, {
+        labels: { xAxis: t('chart.x_axis'), yAxis: t('chart.y_axis') }
+      });
+    } catch (error) {
+      console.error(error);
+    }
+  }
+  if (reportChart) {
+    const range = category.ap_min_cm != null && category.ap_max_cm != null
+      ? { min: category.ap_min_cm, max: category.ap_max_cm }
+      : null;
+    reportChart.update({
+      datasets: [dataset],
+      range: range,
+      marker: { depth: last.depth, pdd: last.pdd }
+    });
+  }
+}
+
+(function initReport() {
+  const printButton = document.getElementById('report-print');
+  if (printButton) printButton.addEventListener('click', function () { window.print(); });
+  window.addEventListener('hashchange', function () {
+    setTimeout(function () { renderReport({ rebuild: true }); }, 0);
+  });
+})();
+
+onLanguageChange(() => renderReport({ rebuild: true }));
 
 // end of app.js

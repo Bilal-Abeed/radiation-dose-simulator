@@ -188,7 +188,12 @@
     "print": "اطبع التقرير",
     "generated_on": "تاريخ التوليد",
     "app_version": "نسخة التطبيق",
-    "interpolation_method": "طريقة الاستيفاء"
+    "interpolation_method": "طريقة الاستيفاء",
+    "warnings_heading": "التنبيهات العلمية",
+    "references_heading": "المراجع",
+    "empty_text": "أنشئ محاكاة أولاً: اختر فئة عمر وعمقاً ومجموعة بيانات، ثم عد إلى هنا لمعاينة التقرير.",
+    "open_simulation": "افتح المحاكاة",
+    "method_value": "استيفاء خطي بين نقاط الجدول"
   },
   "common": {
     "close": "أغلق",

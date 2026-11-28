@@ -340,6 +340,74 @@
         </div>
       </div>
     </section>
+    <section id="page-report" class="page" data-page="report" aria-labelledby="report-title" hidden>
+      <header class="page-header">
+        <h1 class="page-header__title" id="report-title" data-i18n="report.title"></h1>
+        <p class="page-header__lead" data-i18n="report.lead"></p>
+      </header>
+
+      <div id="report-empty" hidden>
+        <div class="empty-state">
+          <p class="empty-state__title" data-i18n="result.none"></p>
+          <p data-i18n="report.empty_text"></p>
+          <a class="btn btn--primary" href="#simulation" data-i18n="report.open_simulation"></a>
+        </div>
+      </div>
+
+      <div id="report-body" hidden>
+        <div class="stack">
+          <div class="report-actions">
+            <button class="btn btn--primary" type="button" id="report-print" data-i18n="report.print"></button>
+          </div>
+
+          <section class="card stack" aria-labelledby="report-meta-title">
+            <h2 class="card__title" id="report-meta-title" data-i18n="report.title"></h2>
+            <dl class="info-list" id="report-meta"></dl>
+          </section>
+
+          <section class="card stack" aria-labelledby="report-inputs-title">
+            <h2 class="card__title" id="report-inputs-title" data-i18n="inputs.title"></h2>
+            <dl class="info-list" id="report-inputs"></dl>
+          </section>
+
+          <section class="card stack" aria-labelledby="report-result-title">
+            <h2 class="card__title" id="report-result-title" data-i18n="result.title"></h2>
+            <dl class="info-list" id="report-result"></dl>
+          </section>
+
+          <section class="card chart-card" aria-labelledby="report-chart-title">
+            <h2 class="card__title" id="report-chart-title" data-i18n="chart.title"></h2>
+            <div class="chart-box"><canvas id="report-canvas"></canvas></div>
+            <ul class="chart-legend">
+              <li class="chart-legend__item"><span class="chart-legend__swatch" aria-hidden="true"></span><span data-i18n="chart.legend_curve"></span></li>
+              <li class="chart-legend__item"><span class="chart-legend__swatch chart-legend__swatch--marker" aria-hidden="true"></span><span data-i18n="chart.legend_marker"></span></li>
+              <li class="chart-legend__item"><span class="chart-legend__swatch chart-legend__swatch--range" aria-hidden="true"></span><span data-i18n="chart.legend_range"></span></li>
+            </ul>
+          </section>
+
+          <section class="card stack" aria-labelledby="report-beam-title">
+            <h2 class="card__title" id="report-beam-title" data-i18n="beam.title"></h2>
+            <dl class="info-list" id="report-beam"></dl>
+          </section>
+
+          <section class="card stack" aria-labelledby="report-source-title">
+            <h2 class="card__title" id="report-source-title" data-i18n="source.title"></h2>
+            <dl class="info-list" id="report-source"></dl>
+          </section>
+
+          <section class="card stack" aria-labelledby="report-warnings-title">
+            <h2 class="card__title" id="report-warnings-title" data-i18n="report.warnings_heading"></h2>
+            <ul class="warning-list" id="report-warnings"></ul>
+          </section>
+
+          <section class="card stack" aria-labelledby="report-references-title">
+            <h2 class="card__title" id="report-references-title" data-i18n="report.references_heading"></h2>
+            <ul class="reference-list" id="report-references"></ul>
+          </section>
+        </div>
+      </div>
+    </section>
+
   </main>
 
   <footer class="app-footer">
