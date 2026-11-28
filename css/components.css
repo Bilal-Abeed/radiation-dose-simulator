@@ -901,4 +901,48 @@ button.more-menu__item {
 [data-page="references"] .grid > * { min-width: 0; }
 .reference-item, .reference-item__citation, .reference-item__note { min-width: 0; overflow-wrap: anywhere; }
 .reference-item .ltr { max-width: 100%; overflow-wrap: anywhere; }
+/* ---------- Print (report) ---------- */
+@media print {
+  @page {
+    margin: 15mm;
+  }
+
+  html,
+  body,
+  body:has(.side-nav--collapsed) {
+    background: #fff !important;
+    padding: 0 !important;
+  }
+
+  .bottom-nav,
+  .side-nav,
+  .more-menu,
+  .skip-link,
+  .report-actions {
+    display: none !important;
+  }
+
+  .page {
+    max-width: none;
+    padding: 0;
+  }
+
+  .card {
+    box-shadow: none;
+    border: 1px solid #c9c5d6;
+    break-inside: avoid;
+  }
+
+  .chart-box {
+    height: 18rem;
+  }
+
+  .status-badge,
+  .warning-note,
+  .chart-legend__swatch {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+}
+
 /* end of components.css */
