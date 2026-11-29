@@ -61,7 +61,10 @@
     "depth_hint": "Depth in centimeters, within the range of the selected dataset.",
     "depth_range_hint": "Available range: {min}–{max} cm",
     "dataset": "Beam dataset",
-    "dataset_placeholder": "Choose a dataset"
+    "dataset_placeholder": "Choose a dataset",
+    "import_button": "Import from CSV",
+    "import_hint": "Columns: depth_cm, pdd_percent. The data stays in this browser tab only and is not saved.",
+    "import_group": "Imported, unverified"
   },
   "ages": {
     "under-1": "Under 1 year",
@@ -148,7 +151,9 @@
     "csv_failed": "The CSV file could not be imported. Make sure it has the columns depth_cm and pdd_percent, then try again.",
     "csv_not_numeric": "The file contains non-numeric values. Correct them, then import again.",
     "csv_min_points": "The file needs at least two points.",
-    "offline": "You are offline. The tool works with the data saved from your last visit."
+    "offline": "You are offline. The tool works with the data saved from your last visit.",
+    "csv_duplicate": "The file repeats the same depth. Keep one row per depth, then import again.",
+    "csv_range": "PDD must be between 0 and 100, and depth cannot be negative. Correct the values, then import again."
   },
   "states": {
     "loading": "Loading",

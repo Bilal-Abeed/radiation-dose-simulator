@@ -326,10 +326,20 @@ function setText(id, text) {
   if (element) element.textContent = text;
 }
 
+/** Datasets imported from CSV (browser memory only, never saved). */
+const importedDatasets = [];
+
+/** Find a dataset by id among the loaded and the imported ones. */
+function findAnyDataset(id) {
+  if (!id) return null;
+  const loaded = (state.data && state.data.datasets) || [];
+  return loaded.concat(importedDatasets).find((dataset) => dataset.id === id) ?? null;
+}
+
 /** The selected dataset object, or null when nothing is selected. */
 function getSelectedDataset() {
   if (!state.data || !state.datasetId) return null;
-  return state.data.datasets.find((dataset) => dataset.id === state.datasetId) ?? null;
+  return findAnyDataset(state.datasetId);
 }
 
 /**
@@ -356,9 +366,9 @@ function renderBeam() {
 
   const typeKey = dataset.radiation_type === 'photon' ? 'beam.photon' : 'beam.unknown';
   setText('beam-radiation-type', state.t(typeKey));
-  setText('beam-energy', `${dataset.energy_mv} MV`);
-  setText('beam-field-size', `${String(dataset.field_size_cm).replace('x', '\u00D7')} cm`);
-  setText('beam-ssd', `${dataset.ssd_cm} cm`);
+  setText('beam-energy', dataset.energy_mv == null ? EMPTY_VALUE : `${dataset.energy_mv} MV`);
+  setText('beam-field-size', dataset.field_size_cm == null ? EMPTY_VALUE : `${String(dataset.field_size_cm).replace('x', '\u00D7')} cm`);
+  setText('beam-ssd', dataset.ssd_cm == null ? EMPTY_VALUE : `${dataset.ssd_cm} cm`);
   setText('beam-device', dataset.device || EMPTY_VALUE);
   setText('beam-institution', dataset.institution || EMPTY_VALUE);
 }
@@ -1489,7 +1499,7 @@ function renderReport({ rebuild = false } = {}) {
   const t = state.t;
   const last = state.lastResult;
   const dataset = last && state.data
-    ? state.data.datasets.find(function (d) { return d.id === last.datasetId; })
+    ? findAnyDataset(last.datasetId)
     : null;
   const category = last && state.data
     ? getCategory(state.data.anthropometry, last.categoryId)
@@ -1606,5 +1616,93 @@ function renderReport({ rebuild = false } = {}) {
 })();
 
 onLanguageChange(() => renderReport({ rebuild: true }));
+
+/* ------------------------------------------------------------------ */
+/* CSV import (browser memory only)                                    */
+/* ------------------------------------------------------------------ */
+let importErrorKey = null;
+let importCounter = 0;
+
+function clearImportError() {
+  importErrorKey = null;
+  setText('dataset-error', '');
+  const field = document.getElementById('dataset-field');
+  if (field) field.classList.remove('field--invalid');
+}
+
+function renderImportUi() {
+  const group = document.getElementById('csv-import-group');
+  if (group) group.label = state.t('inputs.import_group');
+  if (importErrorKey) {
+    setText('dataset-error', state.t(importErrorKey));
+    const field = document.getElementById('dataset-field');
+    if (field) field.classList.add('field--invalid');
+  }
+}
+
+function showImportError(key) {
+  importErrorKey = key;
+  renderImportUi();
+}
+
+function appendImportedOption(dataset) {
+  const select = document.getElementById('dataset-select');
+  if (!select) return;
+  let group = document.getElementById('csv-import-group');
+  if (!group) {
+    group = document.createElement('optgroup');
+    group.id = 'csv-import-group';
+    select.append(group);
+  }
+  const option = document.createElement('option');
+  option.value = dataset.id;
+  option.textContent = dataset.name;
+  group.append(option);
+  renderImportUi();
+}
+
+function initCsvImport() {
+  const button = document.getElementById('csv-import-button');
+  const input = document.getElementById('csv-import-input');
+  if (!button || !input) return;
+
+  button.addEventListener('click', () => input.click());
+  input.addEventListener('change', async () => {
+    const file = input.files && input.files[0];
+    input.value = '';
+    if (!file) return;
+    clearImportError();
+    if (!state.data) {
+      showImportError('errors.data_load_failed');
+      return;
+    }
+    if (file.size > 1000000) {
+      showImportError('errors.csv_failed');
+      return;
+    }
+    try {
+      const text = await file.text();
+      const mod = await import('./csv-import.js');
+      const parsed = mod.parsePddCsv(text);
+      if (!parsed.ok) {
+        showImportError('errors.' + parsed.code);
+        return;
+      }
+      importCounter += 1;
+      const dataset = mod.buildImportedDataset(parsed.points, file.name, 'imported-' + importCounter);
+      importedDatasets.push(dataset);
+      appendImportedOption(dataset);
+      const select = document.getElementById('dataset-select');
+      select.value = dataset.id;
+      select.dispatchEvent(new Event('change'));
+    } catch (error) {
+      console.error('[app] CSV import failed.', error);
+      showImportError('errors.csv_failed');
+    }
+  });
+  onLanguageChange(renderImportUi);
+}
+
+initCsvImport();
 
 // end of app.js
