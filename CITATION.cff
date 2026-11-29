@@ -1,0 +1,21 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it using the metadata below."
+title: "Radiation Dose Simulation & Analysis System"
+type: software
+authors:
+  - family-names: "Abeed"
+    given-names: "Fatima Abdullah"
+  - family-names: "Abeed"
+    given-names: "Bilal Abdullah"
+version: "1.0.0"
+date-released: "2026-11-29"
+license: MIT
+repository-code: "https://github.com/Bilal-Abeed/radiation-dose-simulator"
+url: "https://radiation-dose-simulator.chahoumibilal.workers.dev"
+abstract: "A static, offline-capable research web app (Arabic RTL, with English) that shows percentage depth dose (PDD) versus depth from published beam data, a reference chest thickness by age group, and published estimates of dispersed dose to neighbouring organs by phantom age. Research tool only; not for therapeutic decisions before scientific verification."
+keywords:
+  - radiotherapy
+  - percentage depth dose
+  - dispersed dose
+  - paediatric
+  - medical physics
