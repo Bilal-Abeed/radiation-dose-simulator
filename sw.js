@@ -1,7 +1,7 @@
 // sw.js - Radiation Dose Simulation (PWA)
 // Network-first: always fresh when online, works offline from the cache.
 // Bump CACHE_VERSION when the file list below changes.
-const CACHE_VERSION = 'dose-simulator-v1';
+const CACHE_VERSION = 'dose-simulator-v2';
 const ASSETS = [
   "./",
   "index.html",
@@ -27,6 +27,7 @@ const ASSETS = [
   "data/anthropometry.json",
   "data/datasets/index.json",
   "data/datasets/benghazi-6mv-10x10.json",
+  "data/datasets/ibrahim-6mv-10x10.json",
   "data/dispersed/index.json",
   "data/dispersed/left-lung-6mv-ornl.json",
   "data/dispersed/colon-6mv-ornl.json",

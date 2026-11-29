@@ -1,0 +1,28 @@
+{
+  "id": "ibrahim-6mv-10x10",
+  "name": "قياسات أبوجا 6 MV",
+  "type": "pdd",
+  "radiation_type": "photon",
+  "energy_mv": 6,
+  "field_size_cm": "10x10",
+  "ssd_cm": 100,
+  "device": "Elekta NHA SLi 1998",
+  "institution": "المستشفى الوطني، أبوجا (نيجيريا)",
+  "status": "documented",
+  "reference_id": "ref-6b",
+  "notes": "نقطتان فقط من الورقة: عمق الجرعة القصوى 1.62 سم (تُطبَّع عندها الجرعة إلى 100%) وPDD عند 10 سم من الجدول 1. المنحنى الكامل (0-30 سم) منشور كرسم فقط ولم يُحصل على جدوله، والاستيفاء الخطي بين النقطتين تقريب يجب التنبيه إليه. لا تُستعمل قيمة السطح 65.3% المذكورة في نص الورقة لأنها لا تطابق الرسم المنشور.",
+  "points": [
+    {
+      "depth_cm": 1.62,
+      "pdd_percent": 100,
+      "acquisition": "text",
+      "status": "documented"
+    },
+    {
+      "depth_cm": 10,
+      "pdd_percent": 67.9,
+      "acquisition": "table",
+      "status": "documented"
+    }
+  ]
+}

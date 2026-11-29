@@ -1,6 +1,7 @@
 {
   "version": 1,
   "datasets": [
-    "benghazi-6mv-10x10"
+    "benghazi-6mv-10x10",
+    "ibrahim-6mv-10x10"
   ]
 }
