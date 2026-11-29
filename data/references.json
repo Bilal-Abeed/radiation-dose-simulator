@@ -143,8 +143,9 @@
     },
     {
       "id": "ref-12",
-      "citation": "ملفات بيانات منشورة مع الورقة: Shahmohammadi Beni M, Krstic D, Nikezic D, Yu KN. A comparative study on dispersed doses during photon and proton radiation therapy in pediatric applications. PLoS One. 2021;16(3):e0248300. مجموعة بيانات على Figshare: https://figshare.com/articles/dataset/A_comparative_study_on_dispersed_doses_during_photon_and_proton_radiation_therapy_in_pediatric_applications/13513548",
-      "url": "https://figshare.com/articles/dataset/A_comparative_study_on_dispersed_doses_during_photon_and_proton_radiation_therapy_in_pediatric_applications/13513548",
+      "citation": "Shahmohammadi Beni M, Krstic D, Nikezic D, Yu KN. A comparative study on dispersed doses during photon and proton radiation therapy in pediatric applications [dataset]. Figshare; 2021. doi:10.6084/m9.figshare.13513548. Licence: CC BY 4.0.",
+      "doi": "10.6084/m9.figshare.13513548",
+      "url": "https://doi.org/10.6084/m9.figshare.13513548",
       "verification": {
         "status": "read_fully",
         "note": "ملفات بيانات المؤلفين المنشورة مع الورقة ref-10 (الرابط من قسم Data Availability فيها). قُرئت أعمدة الأطفال لكل موضع وعضو، وطابقت أرقامها نص الورقة حيث وُجد."
@@ -152,8 +153,9 @@
     },
     {
       "id": "ref-13",
-      "citation": "ملفات بيانات منشورة مع الورقة: Shahmohammadi Beni M, Ng CYP, Krstic D, Nikezic D, Yu KN. Conversion coefficients for determination of dispersed photon dose during radiotherapy: NRUrad input code for MCNP. PLoS One. 2017;12(3):e0174836. مجموعة بيانات على Figshare: https://figshare.com/articles/Conversion_Coefficients_for_Determination_of_Dispersed_Photon_Dose_during_Radiotherapy_NRUrad_Input_Code_for_MCNP/4479860",
-      "url": "https://figshare.com/articles/Conversion_Coefficients_for_Determination_of_Dispersed_Photon_Dose_during_Radiotherapy_NRUrad_Input_Code_for_MCNP/4479860",
+      "citation": "Shahmohammadi Beni M, Ng CYP, Krstic D, Nikezic D, Yu KN. Conversion coefficients for determination of dispersed photon dose during radiotherapy: NRUrad input code for MCNP [dataset]. Figshare; 2016. doi:10.6084/m9.figshare.4479860. Licence: CC BY 4.0.",
+      "doi": "10.6084/m9.figshare.4479860",
+      "url": "https://doi.org/10.6084/m9.figshare.4479860",
       "verification": {
         "status": "read_fully",
         "note": "ملف بيانات المؤلفين المنشور مع الورقة ref-11 (الرابط من قسم Data Availability فيها). قُرئت قيم البالغ لكل موضع وعضو؛ تختلف عن نص الورقة بنحو 0.02 إلى 0.07 نقطة مئوية حيث وُجد الرقمان، ويُفضَّل رقم النص."
