@@ -1465,7 +1465,7 @@ function renderHome({ rebuild = false } = {}) {
 
 onLanguageChange(() => renderHome({ rebuild: true }));
 
-const REPORT_APP_VERSION = '61a5117';
+const REPORT_APP_VERSION = 'cbd1f25';
 
 const REPORT_WARNING_NOTES = {
   beyond_chest: ['exceeds_thickness', 'estimated'],
