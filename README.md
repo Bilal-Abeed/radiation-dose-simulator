@@ -39,6 +39,7 @@ Code: MIT (see LICENSE). Data files and references follow the licences and terms
 
 - **الفكرة والبحث:** فاطمة عبدالله عبيد
 - **التصميم والتطوير:** بلال عبدالله عبيد
+- **الموقع المباشر:** https://radiation-dose-simulator.chahoumibilal.workers.dev
 
 ## ماذا يفعل
 
