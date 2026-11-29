@@ -6,6 +6,7 @@ A static, offline-capable research web app (Arabic RTL, with English) that shows
 
 - **Research and concept:** Fatima Abdullah Abeed
 - **Design and development:** Bilal Abdullah Abeed
+- **Live site:** https://radiation-dose-simulator.chahoumibilal.workers.dev
 
 ## What it does
 
