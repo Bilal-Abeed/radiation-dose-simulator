@@ -7,6 +7,7 @@ A static, offline-capable research web app (Arabic RTL, with English) that shows
 - **Research and concept:** Fatima Abdullah Abeed
 - **Design and development:** Bilal Abdullah Abeed
 - **Live site:** https://radiation-dose-simulator.chahoumibilal.workers.dev
+- **Archive (DOI, all versions):** https://doi.org/10.5281/zenodo.24648263
 
 ## What it does
 
@@ -40,6 +41,7 @@ Code: MIT (see LICENSE). Data files and references follow the licences and terms
 - **الفكرة والبحث:** فاطمة عبدالله عبيد
 - **التصميم والتطوير:** بلال عبدالله عبيد
 - **الموقع المباشر:** https://radiation-dose-simulator.chahoumibilal.workers.dev
+- **الأرشيف (DOI لكل الإصدارات):** https://doi.org/10.5281/zenodo.24648263
 
 ## ماذا يفعل
 
