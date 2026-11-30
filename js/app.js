@@ -370,7 +370,7 @@ function renderBeam() {
   setText('beam-field-size', dataset.field_size_cm == null ? EMPTY_VALUE : `${String(dataset.field_size_cm).replace('x', '\u00D7')} cm`);
   setText('beam-ssd', dataset.ssd_cm == null ? EMPTY_VALUE : `${dataset.ssd_cm} cm`);
   setText('beam-device', dataset.device || EMPTY_VALUE);
-  setText('beam-institution', dataset.institution || EMPTY_VALUE);
+  setText('beam-institution', datasetInstitution(dataset) || EMPTY_VALUE);
 }
 
 /** Show or clear the message under the depth field. */
@@ -462,7 +462,7 @@ function renderSource() {
     ? getCategory(state.data.anthropometry, state.categoryId)
     : null;
 
-  setText('source-dataset', dataset ? dataset.name : EMPTY_VALUE);
+  setText('source-dataset', dataset ? datasetName(dataset) : EMPTY_VALUE);
   setText(
     'source-reference',
     dataset ? (dataset.reference?.citation || dataset.reference_id) : EMPTY_VALUE
@@ -539,7 +539,7 @@ function renderChart({ rebuild = false } = {}) {
     category && category.ap_min_cm != null && category.ap_max_cm != null
       ? { min: category.ap_min_cm, max: category.ap_max_cm }
       : null;
-  pddChart.update({ datasets: [dataset], range, marker: chartMarker });
+  pddChart.update({ datasets: [localizedDataset(dataset)], range, marker: chartMarker });
 }
 
 onLanguageChange(() => renderChart({ rebuild: true }));
@@ -652,7 +652,7 @@ function populateDatasets() {
   for (const dataset of state.data.datasets) {
     const option = document.createElement('option');
     option.value = dataset.id;
-    option.textContent = dataset.name;
+    option.textContent = datasetName(dataset);
     select.append(option);
   }
 
@@ -1076,7 +1076,7 @@ function dataInfoRow(label, value, isLtr) {
 function buildDatasetCard(ds) {
   const t = state.t;
   const card = dataEl('article', 'card stack');
-  card.append(dataEl('h3', 'card__title', ds.name));
+  card.append(dataEl('h3', 'card__title', datasetName(ds)));
   const badgeLine = dataEl('p');
   badgeLine.append(dataBadge(ds.status));
   card.append(badgeLine);
@@ -1087,7 +1087,7 @@ function buildDatasetCard(ds) {
   list.append(dataInfoRow(t('beam.field_size'), String(ds.field_size_cm).replace(/x/i, '\u00d7') + ' cm', true));
   list.append(dataInfoRow(t('beam.ssd'), ds.ssd_cm + ' cm', true));
   list.append(dataInfoRow(t('beam.device'), ds.device || '\u2014'));
-  list.append(dataInfoRow(t('beam.institution'), ds.institution || '\u2014'));
+  list.append(dataInfoRow(t('beam.institution'), datasetInstitution(ds) || '\u2014'));
   const citation = ds.reference && ds.reference.citation ? ds.reference.citation : ds.reference_id;
   list.append(dataInfoRow(t('source.reference'), citation));
   card.append(list);
@@ -1237,13 +1237,13 @@ function renderComparisonCurves(datasets, rebuild) {
       return;
     }
   }
-  comparisonChart.update({ datasets: datasets });
+  comparisonChart.update({ datasets: datasets.map((d) => localizedDataset(d)) });
   datasets.forEach(function (ds, i) {
     const item = dataEl('li', 'chart-legend__item');
     const swatch = dataEl('span', 'chart-legend__swatch');
     swatch.style.backgroundColor = 'var(--chart-' + ((i % 4) + 1) + ')';
     item.append(swatch);
-    item.append(document.createTextNode(ds.name));
+    item.append(document.createTextNode(datasetName(ds)));
     legend.append(item);
   });
 }
@@ -1386,8 +1386,8 @@ function renderHome({ rebuild = false } = {}) {
         console.error(error);
       }
     }
-    if (homeChart) homeChart.update({ datasets: [latest] });
-    caption.textContent = latest.name;
+    if (homeChart) homeChart.update({ datasets: [localizedDataset(latest)] });
+    caption.textContent = datasetName(latest);
   }
 
   // Dataset chips: open the simulation with the dataset preselected
@@ -1400,7 +1400,7 @@ function renderHome({ rebuild = false } = {}) {
       const chip = dataEl('button', 'dataset-chip');
       chip.type = 'button';
       chip.setAttribute('aria-pressed', 'false');
-      const name = dataEl('span', '', ds.name);
+      const name = dataEl('span', '', datasetName(ds));
       name.dir = 'auto';
       chip.append(name);
       chip.append(dataBadge(ds.status));
@@ -1526,7 +1526,7 @@ function renderReport({ rebuild = false } = {}) {
   reportFill('report-inputs', [
     dataInfoRow(t('inputs.age_group'), t('ages.' + last.categoryId), false),
     dataInfoRow(t('inputs.depth'), last.depth + ' ' + t('inputs.depth_unit'), true),
-    dataInfoRow(t('inputs.dataset'), dataset.name, false)
+    dataInfoRow(t('inputs.dataset'), datasetName(dataset), false)
   ]);
 
   reportFill('report-result', [
@@ -1540,7 +1540,7 @@ function renderReport({ rebuild = false } = {}) {
     dataInfoRow(t('beam.field_size'), String(dataset.field_size_cm).replace('x', '\u00D7') + ' cm', true),
     dataInfoRow(t('beam.ssd'), dataset.ssd_cm + ' cm', true),
     dataInfoRow(t('beam.device'), dataset.device, false),
-    dataInfoRow(t('beam.institution'), dataset.institution, false)
+    dataInfoRow(t('beam.institution'), datasetInstitution(dataset), false)
   ]);
 
   const statusRow = dataEl('div', 'info-row');
@@ -1549,7 +1549,7 @@ function renderReport({ rebuild = false } = {}) {
   statusDd.append(dataBadge(dataset.status));
   statusRow.append(statusDd);
   reportFill('report-source', [
-    dataInfoRow(t('source.dataset'), dataset.name, false),
+    dataInfoRow(t('source.dataset'), datasetName(dataset), false),
     statusRow,
     dataInfoRow(t('source.thickness'), formatRange(category.ap_min_cm, category.ap_max_cm, t('source.unit_cm')), true),
     dataInfoRow(t('source.weight'), formatRange(category.weight_min_kg, category.weight_max_kg, t('source.unit_kg')), true)
@@ -1600,7 +1600,7 @@ function renderReport({ rebuild = false } = {}) {
       ? { min: category.ap_min_cm, max: category.ap_max_cm }
       : null;
     reportChart.update({
-      datasets: [dataset],
+      datasets: [localizedDataset(dataset)],
       range: range,
       marker: { depth: last.depth, pdd: last.pdd }
     });
@@ -1704,5 +1704,42 @@ function initCsvImport() {
 }
 
 initCsvImport();
+
+// Dataset names: translated when a key exists, else the name from the file.
+function datasetKey(ds) {
+  return 'datasets.' + String(ds.id).replace(/-/g, '_');
+}
+
+function datasetName(ds) {
+  if (!ds) return EMPTY_VALUE;
+  if (ds.imported) return ds.name;
+  const key = datasetKey(ds);
+  const text = state.t(key);
+  return text === key ? ds.name : text;
+}
+
+function datasetInstitution(ds) {
+  if (!ds) return null;
+  if (!ds.institution || ds.imported) return ds.institution;
+  const key = datasetKey(ds) + '_institution';
+  const text = state.t(key);
+  return text === key ? ds.institution : text;
+}
+
+function localizedDataset(ds) {
+  return Object.assign({}, ds, { name: datasetName(ds) });
+}
+
+function refreshDatasetOptions() {
+  const select = document.getElementById('dataset-select');
+  if (!select) return;
+  for (const option of select.options) {
+    if (!option.value) continue;
+    const ds = findAnyDataset(option.value);
+    if (ds) option.textContent = datasetName(ds);
+  }
+}
+
+onLanguageChange(refreshDatasetOptions);
 
 // end of app.js

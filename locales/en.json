@@ -255,5 +255,11 @@
     "method_computed": "Computed",
     "points_count": "Points",
     "refs_label": "References"
+  },
+  "datasets": {
+    "benghazi_6mv_10x10": "Benghazi measurements",
+    "benghazi_6mv_10x10_institution": "National Oncology Center, Benghazi",
+    "ibrahim_6mv_10x10": "Abuja data",
+    "ibrahim_6mv_10x10_institution": "National Hospital, Abuja"
   }
 }

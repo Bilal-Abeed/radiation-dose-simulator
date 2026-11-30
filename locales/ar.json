@@ -255,5 +255,11 @@
     "method_computed": "محسوب",
     "points_count": "عدد النقاط",
     "refs_label": "المراجع"
+  },
+  "datasets": {
+    "benghazi_6mv_10x10": "قياسات بنغازي 6 MV",
+    "benghazi_6mv_10x10_institution": "المركز الوطني للأورام ببنغازي",
+    "ibrahim_6mv_10x10": "قياسات أبوجا 6 MV",
+    "ibrahim_6mv_10x10_institution": "المستشفى الوطني، أبوجا (نيجيريا)"
   }
 }
