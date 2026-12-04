@@ -11,7 +11,7 @@ version: "1.2.0"
 date-released: "2026-11-30"
 license: MIT
 repository-code: "https://github.com/Bilal-Abeed/radiation-dose-simulator"
-url: "https://radiation-dose-simulator.chahoumibilal.workers.dev"
+url: "https://radiation-dose-simulator.abeed.workers.dev"
 abstract: "A static, offline-capable research web app (Arabic RTL, with English) that shows percentage depth dose (PDD) versus depth from published beam data, a reference chest thickness by age group, and published estimates of dispersed dose to neighbouring organs by phantom age. Research tool only; not for therapeutic decisions before scientific verification."
 keywords:
   - radiotherapy
